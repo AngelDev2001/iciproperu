@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 
 import { saveUser } from '@/app/actions/profiles-actions';
 import { UserFormValues } from '@/lib/validations/user';
-import { UserForm } from '@/app/(dashboard)/components/users/user-form';
+import { UserForm } from '@/components/users/user-form';
 
 export default function CreateUserPage() {
   const router = useRouter();

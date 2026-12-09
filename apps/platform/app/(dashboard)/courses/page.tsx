@@ -1,5 +1,5 @@
 import { getCourses } from '@/app/actions/course-actions';
-import { CoursesCatalog } from '@/app/(dashboard)/components/courses/courses-catalog';
+import { CoursesCatalog } from '@/components/courses/courses-catalog';
 
 export default async function CoursesPage() {
   const courses = await getCourses();

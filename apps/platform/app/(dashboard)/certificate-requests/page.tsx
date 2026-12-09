@@ -1,5 +1,5 @@
 import { getCertificates } from '@/app/actions/certificate-actions';
-import { CertificateRequestsCatalog } from '@/app/(dashboard)/components/certificate-requests/certificate-requests-catalog';
+import { CertificateRequestsCatalog } from '@/components/certificate-requests/certificate-requests-catalog';
 
 export default async function CertificateRequestsPage() {
   const response = await getCertificates();

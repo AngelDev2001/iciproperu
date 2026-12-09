@@ -83,7 +83,14 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectItem } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import {
   Table,
@@ -253,15 +260,19 @@ const columns: ColumnDef<z.infer<typeof schema>>[] = [
       return (
         <Select
           defaultValue={row.original.reviewer}
-          placeholder="Assign reviewer"
-          className="w-48"
           onValueChange={(value) => {
-            // Aquí tu lógica de actualización
             toast.success(`Reviewer asignado: ${value}`);
           }}
         >
-          <SelectItem value="Eddie Lake">Eddie Lake</SelectItem>
-          <SelectItem value="Jamik Tashpulatov">Jamik Tashpulatov</SelectItem>
+          <SelectTrigger className="w-[180px]">
+            <SelectValue placeholder="Theme" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectItem value="Eddie Lake">Eddie Lake</SelectItem>
+              <SelectItem value="Jamik Tashpulatov">Jamik Tashpulatov</SelectItem>
+            </SelectGroup>
+          </SelectContent>
         </Select>
       );
     },
@@ -378,11 +389,18 @@ export function DataTable({ data: initialData }: { data: z.infer<typeof schema>[
         <Label htmlFor="view-selector" className="sr-only">
           View
         </Label>
-        <Select defaultValue="outline" className="w-fit @4xl/main:hidden" triggerClassName="h-8">
-          <SelectItem value="outline">Outline</SelectItem>
-          <SelectItem value="past-performance">Past Performance</SelectItem>
-          <SelectItem value="key-personnel">Key Personnel</SelectItem>
-          <SelectItem value="focus-documents">Focus Documents</SelectItem>
+        <Select>
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectItem value="outline">Outline</SelectItem>
+              <SelectItem value="past-performance">Past Performance</SelectItem>
+              <SelectItem value="key-personnel">Key Personnel</SelectItem>
+              <SelectItem value="focus-documents">Focus Documents</SelectItem>
+            </SelectGroup>
+          </SelectContent>
         </Select>
         <TabsList className="hidden **:data-[slot=badge]:size-5 **:data-[slot=badge]:rounded-full **:data-[slot=badge]:bg-muted-foreground/30 **:data-[slot=badge]:px-1 @4xl/main:flex">
           <TabsTrigger value="outline">Outline</TabsTrigger>
@@ -487,14 +505,19 @@ export function DataTable({ data: initialData }: { data: z.infer<typeof schema>[
               <Select
                 value={`${table.getState().pagination.pageSize}`}
                 onValueChange={(value) => table.setPageSize(Number(value))}
-                className="w-20"
-                triggerClassName="h-8"
               >
-                {[10, 20, 30, 40, 50].map((pageSize) => (
-                  <SelectItem key={pageSize} value={`${pageSize}`}>
-                    {pageSize}
-                  </SelectItem>
-                ))}
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {[10, 20, 30, 40, 50].map((pageSize) => (
+                      <SelectItem key={pageSize} value={`${pageSize}`}>
+                        {pageSize}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
               </Select>
             </div>
             <div className="flex w-fit items-center justify-center text-sm font-medium">
@@ -653,23 +676,37 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-3">
                 <Label htmlFor="type">Type</Label>
-                <Select label="Type" defaultValue={item.type}>
-                  <SelectItem value="Table of Contents">Table of Contents</SelectItem>
-                  <SelectItem value="Executive Summary">Executive Summary</SelectItem>
-                  <SelectItem value="Technical Approach">Technical Approach</SelectItem>
-                  <SelectItem value="Design">Design</SelectItem>
-                  <SelectItem value="Capabilities">Capabilities</SelectItem>
-                  <SelectItem value="Focus Documents">Focus Documents</SelectItem>
-                  <SelectItem value="Narrative">Narrative</SelectItem>
-                  <SelectItem value="Cover Page">Cover Page</SelectItem>
+                <Select>
+                  <SelectTrigger defaultValue={item.type}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="Table of Contents">Table of Contents</SelectItem>
+                      <SelectItem value="Executive Summary">Executive Summary</SelectItem>
+                      <SelectItem value="Technical Approach">Technical Approach</SelectItem>
+                      <SelectItem value="Design">Design</SelectItem>
+                      <SelectItem value="Capabilities">Capabilities</SelectItem>
+                      <SelectItem value="Focus Documents">Focus Documents</SelectItem>
+                      <SelectItem value="Narrative">Narrative</SelectItem>
+                      <SelectItem value="Cover Page">Cover Page</SelectItem>
+                    </SelectGroup>
+                  </SelectContent>
                 </Select>
               </div>
               <div className="flex flex-col gap-3">
                 <Label htmlFor="status">Status</Label>
-                <Select label="Status" defaultValue={item.status}>
-                  <SelectItem value="Done">Done</SelectItem>
-                  <SelectItem value="In Progress">In Progress</SelectItem>
-                  <SelectItem value="Not Started">Not Started</SelectItem>
+                <Select defaultValue={item.status}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="Done">Done</SelectItem>
+                      <SelectItem value="In Progress">In Progress</SelectItem>
+                      <SelectItem value="Not Started">Not Started</SelectItem>
+                    </SelectGroup>
+                  </SelectContent>
                 </Select>
               </div>
             </div>
@@ -685,10 +722,17 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
             </div>
             <div className="flex flex-col gap-3">
               <Label htmlFor="reviewer">Reviewer</Label>
-              <Select label="Reviewer" defaultValue={item.reviewer}>
-                <SelectItem value="Eddie Lake">Eddie Lake</SelectItem>
-                <SelectItem value="Jamik Tashpulatov">Jamik Tashpulatov</SelectItem>
-                <SelectItem value="Emily Whalen">Emily Whalen</SelectItem>
+              <Select defaultValue={item.reviewer}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Theme" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="Eddie Lake">Eddie Lake</SelectItem>
+                    <SelectItem value="Jamik Tashpulatov">Jamik Tashpulatov</SelectItem>
+                    <SelectItem value="Emily Whalen">Emily Whalen</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
               </Select>
             </div>
           </form>

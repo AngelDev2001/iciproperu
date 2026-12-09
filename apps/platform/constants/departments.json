@@ -1,0 +1,127 @@
+[
+  {
+    "id": 1,
+    "departamento": "amazonas",
+    "ubigeo": "01"
+  },
+  {
+    "id": 2,
+    "departamento": "ancash",
+    "ubigeo": "02"
+  },
+  {
+    "id": 3,
+    "departamento": "apurimac",
+    "ubigeo": "03"
+  },
+  {
+    "id": 4,
+    "departamento": "arequipa",
+    "ubigeo": "04"
+  },
+  {
+    "id": 5,
+    "departamento": "ayacucho",
+    "ubigeo": "05"
+  },
+  {
+    "id": 6,
+    "departamento": "cajamarca",
+    "ubigeo": "06"
+  },
+  {
+    "id": 7,
+    "departamento": "callao",
+    "ubigeo": "07"
+  },
+  {
+    "id": 8,
+    "departamento": "cusco",
+    "ubigeo": "08"
+  },
+  {
+    "id": 9,
+    "departamento": "huancavelica",
+    "ubigeo": "09"
+  },
+  {
+    "id": 10,
+    "departamento": "huanuco",
+    "ubigeo": "10"
+  },
+  {
+    "id": 11,
+    "departamento": "ica",
+    "ubigeo": "11"
+  },
+  {
+    "id": 12,
+    "departamento": "junin",
+    "ubigeo": "12"
+  },
+  {
+    "id": 13,
+    "departamento": "la libertad",
+    "ubigeo": "13"
+  },
+  {
+    "id": 14,
+    "departamento": "lambayeque",
+    "ubigeo": "14"
+  },
+  {
+    "id": 15,
+    "departamento": "lima",
+    "ubigeo": "15"
+  },
+  {
+    "id": 16,
+    "departamento": "loreto",
+    "ubigeo": "16"
+  },
+  {
+    "id": 17,
+    "departamento": "madre de dios",
+    "ubigeo": "17"
+  },
+  {
+    "id": 18,
+    "departamento": "moquegua",
+    "ubigeo": "18"
+  },
+  {
+    "id": 19,
+    "departamento": "pasco",
+    "ubigeo": "19"
+  },
+  {
+    "id": 20,
+    "departamento": "piura",
+    "ubigeo": "20"
+  },
+  {
+    "id": 21,
+    "departamento": "puno",
+    "ubigeo": "21"
+  },
+  {
+    "id": 22,
+    "departamento": "san martin",
+    "ubigeo": "22"
+  },
+  {
+    "id": 23,
+    "departamento": "tacna",
+    "ubigeo": "23"
+  },
+  {
+    "id": 24,
+    "departamento": "tumbes",
+    "ubigeo": "24"
+  },
+  {
+    "id": 25,
+    "departamento": "ucayali",
+    "ubigeo": "25"
+  }
+]

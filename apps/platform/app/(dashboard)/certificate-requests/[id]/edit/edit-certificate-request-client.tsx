@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 
 import { updateCertificate } from '@/app/actions/certificate-actions';
 import { type Certificate } from '@/lib/validations/certificate';
-import { CertificateRequestForm } from '@/app/(dashboard)/components/certificate-requests/certificate-requests-form';
+import { CertificateRequestForm } from '@/components/certificate-requests/certificate-requests-form';
 
 interface EditCertificateRequestClientProps {
   requestId: string;

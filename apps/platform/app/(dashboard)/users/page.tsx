@@ -1,5 +1,5 @@
 import { getUsers } from '@/app/actions/profiles-actions';
-import { UsersCatalog } from '@/app/(dashboard)/components/users/users-catalog';
+import { UsersCatalog } from '@/components/users/users-catalog';
 
 export default async function UsersPage() {
   const response = await getUsers();

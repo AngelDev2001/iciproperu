@@ -2,12 +2,12 @@ import dayjs from 'dayjs';
 import { getCertificates } from '@/app/actions/certificate-actions';
 import { getCourses } from '@/app/actions/course-actions';
 import { getUsers } from '@/app/actions/profiles-actions';
-import { DashboardMetrics, SectionCards } from '@/app/(dashboard)/components/section-cards';
+import { DashboardMetrics, SectionCards } from '@/components/dashboard/section-cards';
 import {
   ActivityChartPoint,
   ChartAreaInteractive,
-} from '@/app/(dashboard)/components/chart-area-interactive';
-import { RecentUsersTable } from '@/app/(dashboard)/components/dashboard/recent-users-table';
+} from '@/components/dashboard/chart-area-interactive';
+import { RecentUsersTable } from '@/components/dashboard/recent-users-table';
 
 export default async function DashboardPage() {
   const [usersRes, courses, certsRes] = await Promise.all([

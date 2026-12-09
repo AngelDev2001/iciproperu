@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 
 import { updateUser } from '@/app/actions/profiles-actions';
 import { UserFormValues } from '@/lib/validations/user';
-import { UserForm, UserProfileRecord } from '@/app/(dashboard)/components/users/user-form';
+import { UserForm, UserProfileRecord } from '@/components/users/user-form';
 
 interface EditUserClientProps {
   userId: string;

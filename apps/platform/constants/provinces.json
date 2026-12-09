@@ -1,0 +1,1178 @@
+[
+  {
+    "id": 1,
+    "provincia": "chachapoyas",
+    "ubigeo": "0101",
+    "departamento_id": 1
+  },
+  {
+    "id": 2,
+    "provincia": "bagua",
+    "ubigeo": "0102",
+    "departamento_id": 1
+  },
+  {
+    "id": 3,
+    "provincia": "bongara",
+    "ubigeo": "0103",
+    "departamento_id": 1
+  },
+  {
+    "id": 4,
+    "provincia": "condorcanqui",
+    "ubigeo": "0104",
+    "departamento_id": 1
+  },
+  {
+    "id": 5,
+    "provincia": "luya",
+    "ubigeo": "0105",
+    "departamento_id": 1
+  },
+  {
+    "id": 6,
+    "provincia": "rodriguez de mendoza",
+    "ubigeo": "0106",
+    "departamento_id": 1
+  },
+  {
+    "id": 7,
+    "provincia": "utcubamba",
+    "ubigeo": "0107",
+    "departamento_id": 1
+  },
+  {
+    "id": 8,
+    "provincia": "huaraz",
+    "ubigeo": "0201",
+    "departamento_id": 2
+  },
+  {
+    "id": 9,
+    "provincia": "aija",
+    "ubigeo": "0202",
+    "departamento_id": 2
+  },
+  {
+    "id": 10,
+    "provincia": "antonio raymondi",
+    "ubigeo": "0203",
+    "departamento_id": 2
+  },
+  {
+    "id": 11,
+    "provincia": "asuncion",
+    "ubigeo": "0204",
+    "departamento_id": 2
+  },
+  {
+    "id": 12,
+    "provincia": "bolognesi",
+    "ubigeo": "0205",
+    "departamento_id": 2
+  },
+  {
+    "id": 13,
+    "provincia": "carhuaz",
+    "ubigeo": "0206",
+    "departamento_id": 2
+  },
+  {
+    "id": 14,
+    "provincia": "carlos fermin fitzcarrald",
+    "ubigeo": "0207",
+    "departamento_id": 2
+  },
+  {
+    "id": 15,
+    "provincia": "casma",
+    "ubigeo": "0208",
+    "departamento_id": 2
+  },
+  {
+    "id": 16,
+    "provincia": "corongo",
+    "ubigeo": "0209",
+    "departamento_id": 2
+  },
+  {
+    "id": 17,
+    "provincia": "huari",
+    "ubigeo": "0210",
+    "departamento_id": 2
+  },
+  {
+    "id": 18,
+    "provincia": "huarmey",
+    "ubigeo": "0211",
+    "departamento_id": 2
+  },
+  {
+    "id": 19,
+    "provincia": "huaylas",
+    "ubigeo": "0212",
+    "departamento_id": 2
+  },
+  {
+    "id": 20,
+    "provincia": "mariscal luzuriaga",
+    "ubigeo": "0213",
+    "departamento_id": 2
+  },
+  {
+    "id": 21,
+    "provincia": "ocros",
+    "ubigeo": "0214",
+    "departamento_id": 2
+  },
+  {
+    "id": 22,
+    "provincia": "pallasca",
+    "ubigeo": "0215",
+    "departamento_id": 2
+  },
+  {
+    "id": 23,
+    "provincia": "pomabamba",
+    "ubigeo": "0216",
+    "departamento_id": 2
+  },
+  {
+    "id": 24,
+    "provincia": "recuay",
+    "ubigeo": "0217",
+    "departamento_id": 2
+  },
+  {
+    "id": 25,
+    "provincia": "santa",
+    "ubigeo": "0218",
+    "departamento_id": 2
+  },
+  {
+    "id": 26,
+    "provincia": "sihuas",
+    "ubigeo": "0219",
+    "departamento_id": 2
+  },
+  {
+    "id": 27,
+    "provincia": "yungay",
+    "ubigeo": "0220",
+    "departamento_id": 2
+  },
+  {
+    "id": 28,
+    "provincia": "abancay",
+    "ubigeo": "0301",
+    "departamento_id": 3
+  },
+  {
+    "id": 29,
+    "provincia": "andahuaylas",
+    "ubigeo": "0302",
+    "departamento_id": 3
+  },
+  {
+    "id": 30,
+    "provincia": "antabamba",
+    "ubigeo": "0303",
+    "departamento_id": 3
+  },
+  {
+    "id": 31,
+    "provincia": "aymaraes",
+    "ubigeo": "0304",
+    "departamento_id": 3
+  },
+  {
+    "id": 32,
+    "provincia": "cotabambas",
+    "ubigeo": "0305",
+    "departamento_id": 3
+  },
+  {
+    "id": 33,
+    "provincia": "chincheros",
+    "ubigeo": "0306",
+    "departamento_id": 3
+  },
+  {
+    "id": 34,
+    "provincia": "grau",
+    "ubigeo": "0307",
+    "departamento_id": 3
+  },
+  {
+    "id": 35,
+    "provincia": "arequipa",
+    "ubigeo": "0401",
+    "departamento_id": 4
+  },
+  {
+    "id": 36,
+    "provincia": "camana",
+    "ubigeo": "0402",
+    "departamento_id": 4
+  },
+  {
+    "id": 37,
+    "provincia": "caraveli",
+    "ubigeo": "0403",
+    "departamento_id": 4
+  },
+  {
+    "id": 38,
+    "provincia": "castilla",
+    "ubigeo": "0404",
+    "departamento_id": 4
+  },
+  {
+    "id": 39,
+    "provincia": "caylloma",
+    "ubigeo": "0405",
+    "departamento_id": 4
+  },
+  {
+    "id": 40,
+    "provincia": "condesuyos",
+    "ubigeo": "0406",
+    "departamento_id": 4
+  },
+  {
+    "id": 41,
+    "provincia": "islay",
+    "ubigeo": "0407",
+    "departamento_id": 4
+  },
+  {
+    "id": 42,
+    "provincia": "la union",
+    "ubigeo": "0408",
+    "departamento_id": 4
+  },
+  {
+    "id": 43,
+    "provincia": "huamanga",
+    "ubigeo": "0501",
+    "departamento_id": 5
+  },
+  {
+    "id": 44,
+    "provincia": "cangallo",
+    "ubigeo": "0502",
+    "departamento_id": 5
+  },
+  {
+    "id": 45,
+    "provincia": "huanca sancos",
+    "ubigeo": "0503",
+    "departamento_id": 5
+  },
+  {
+    "id": 46,
+    "provincia": "huanta",
+    "ubigeo": "0504",
+    "departamento_id": 5
+  },
+  {
+    "id": 47,
+    "provincia": "la mar",
+    "ubigeo": "0505",
+    "departamento_id": 5
+  },
+  {
+    "id": 48,
+    "provincia": "lucanas",
+    "ubigeo": "0506",
+    "departamento_id": 5
+  },
+  {
+    "id": 49,
+    "provincia": "parinacochas",
+    "ubigeo": "0507",
+    "departamento_id": 5
+  },
+  {
+    "id": 50,
+    "provincia": "paucar del sara sara",
+    "ubigeo": "0508",
+    "departamento_id": 5
+  },
+  {
+    "id": 51,
+    "provincia": "sucre",
+    "ubigeo": "0509",
+    "departamento_id": 5
+  },
+  {
+    "id": 52,
+    "provincia": "victor fajardo",
+    "ubigeo": "0510",
+    "departamento_id": 5
+  },
+  {
+    "id": 53,
+    "provincia": "vilcas huaman",
+    "ubigeo": "0511",
+    "departamento_id": 5
+  },
+  {
+    "id": 54,
+    "provincia": "cajamarca",
+    "ubigeo": "0601",
+    "departamento_id": 6
+  },
+  {
+    "id": 55,
+    "provincia": "cajabamba",
+    "ubigeo": "0602",
+    "departamento_id": 6
+  },
+  {
+    "id": 56,
+    "provincia": "celendin",
+    "ubigeo": "0603",
+    "departamento_id": 6
+  },
+  {
+    "id": 57,
+    "provincia": "chota",
+    "ubigeo": "0604",
+    "departamento_id": 6
+  },
+  {
+    "id": 58,
+    "provincia": "contumaza",
+    "ubigeo": "0605",
+    "departamento_id": 6
+  },
+  {
+    "id": 59,
+    "provincia": "cutervo",
+    "ubigeo": "0606",
+    "departamento_id": 6
+  },
+  {
+    "id": 60,
+    "provincia": "hualgayoc",
+    "ubigeo": "0607",
+    "departamento_id": 6
+  },
+  {
+    "id": 61,
+    "provincia": "jaen",
+    "ubigeo": "0608",
+    "departamento_id": 6
+  },
+  {
+    "id": 62,
+    "provincia": "san ignacio",
+    "ubigeo": "0609",
+    "departamento_id": 6
+  },
+  {
+    "id": 63,
+    "provincia": "san marcos",
+    "ubigeo": "0610",
+    "departamento_id": 6
+  },
+  {
+    "id": 64,
+    "provincia": "san miguel",
+    "ubigeo": "0611",
+    "departamento_id": 6
+  },
+  {
+    "id": 65,
+    "provincia": "san pablo",
+    "ubigeo": "0612",
+    "departamento_id": 6
+  },
+  {
+    "id": 66,
+    "provincia": "santa cruz",
+    "ubigeo": "0613",
+    "departamento_id": 6
+  },
+  {
+    "id": 67,
+    "provincia": "callao",
+    "ubigeo": "0701",
+    "departamento_id": 7
+  },
+  {
+    "id": 68,
+    "provincia": "cusco",
+    "ubigeo": "0801",
+    "departamento_id": 8
+  },
+  {
+    "id": 69,
+    "provincia": "acomayo",
+    "ubigeo": "0802",
+    "departamento_id": 8
+  },
+  {
+    "id": 70,
+    "provincia": "anta",
+    "ubigeo": "0803",
+    "departamento_id": 8
+  },
+  {
+    "id": 71,
+    "provincia": "calca",
+    "ubigeo": "0804",
+    "departamento_id": 8
+  },
+  {
+    "id": 72,
+    "provincia": "canas",
+    "ubigeo": "0805",
+    "departamento_id": 8
+  },
+  {
+    "id": 73,
+    "provincia": "canchis",
+    "ubigeo": "0806",
+    "departamento_id": 8
+  },
+  {
+    "id": 74,
+    "provincia": "chumbivilcas",
+    "ubigeo": "0807",
+    "departamento_id": 8
+  },
+  {
+    "id": 75,
+    "provincia": "espinar",
+    "ubigeo": "0808",
+    "departamento_id": 8
+  },
+  {
+    "id": 76,
+    "provincia": "la convencion",
+    "ubigeo": "0809",
+    "departamento_id": 8
+  },
+  {
+    "id": 77,
+    "provincia": "paruro",
+    "ubigeo": "0810",
+    "departamento_id": 8
+  },
+  {
+    "id": 78,
+    "provincia": "paucartambo",
+    "ubigeo": "0811",
+    "departamento_id": 8
+  },
+  {
+    "id": 79,
+    "provincia": "quispicanchi",
+    "ubigeo": "0812",
+    "departamento_id": 8
+  },
+  {
+    "id": 80,
+    "provincia": "urubamba",
+    "ubigeo": "0813",
+    "departamento_id": 8
+  },
+  {
+    "id": 81,
+    "provincia": "huancavelica",
+    "ubigeo": "0901",
+    "departamento_id": 9
+  },
+  {
+    "id": 82,
+    "provincia": "acobamba",
+    "ubigeo": "0902",
+    "departamento_id": 9
+  },
+  {
+    "id": 83,
+    "provincia": "angaraes",
+    "ubigeo": "0903",
+    "departamento_id": 9
+  },
+  {
+    "id": 84,
+    "provincia": "castrovirreyna",
+    "ubigeo": "0904",
+    "departamento_id": 9
+  },
+  {
+    "id": 85,
+    "provincia": "churcampa",
+    "ubigeo": "0905",
+    "departamento_id": 9
+  },
+  {
+    "id": 86,
+    "provincia": "huaytara",
+    "ubigeo": "0906",
+    "departamento_id": 9
+  },
+  {
+    "id": 87,
+    "provincia": "tayacaja",
+    "ubigeo": "0907",
+    "departamento_id": 9
+  },
+  {
+    "id": 88,
+    "provincia": "huanuco",
+    "ubigeo": "1001",
+    "departamento_id": 10
+  },
+  {
+    "id": 89,
+    "provincia": "ambo",
+    "ubigeo": "1002",
+    "departamento_id": 10
+  },
+  {
+    "id": 90,
+    "provincia": "dos de mayo",
+    "ubigeo": "1003",
+    "departamento_id": 10
+  },
+  {
+    "id": 91,
+    "provincia": "huacaybamba",
+    "ubigeo": "1004",
+    "departamento_id": 10
+  },
+  {
+    "id": 92,
+    "provincia": "huamalies",
+    "ubigeo": "1005",
+    "departamento_id": 10
+  },
+  {
+    "id": 93,
+    "provincia": "leoncio prado",
+    "ubigeo": "1006",
+    "departamento_id": 10
+  },
+  {
+    "id": 94,
+    "provincia": "marañon",
+    "ubigeo": "1007",
+    "departamento_id": 10
+  },
+  {
+    "id": 95,
+    "provincia": "pachitea",
+    "ubigeo": "1008",
+    "departamento_id": 10
+  },
+  {
+    "id": 96,
+    "provincia": "puerto inca",
+    "ubigeo": "1009",
+    "departamento_id": 10
+  },
+  {
+    "id": 97,
+    "provincia": "lauricocha",
+    "ubigeo": "1010",
+    "departamento_id": 10
+  },
+  {
+    "id": 98,
+    "provincia": "yarowilca",
+    "ubigeo": "1011",
+    "departamento_id": 10
+  },
+  {
+    "id": 99,
+    "provincia": "ica",
+    "ubigeo": "1101",
+    "departamento_id": 11
+  },
+  {
+    "id": 100,
+    "provincia": "chincha",
+    "ubigeo": "1102",
+    "departamento_id": 11
+  },
+  {
+    "id": 101,
+    "provincia": "nazca",
+    "ubigeo": "1103",
+    "departamento_id": 11
+  },
+  {
+    "id": 102,
+    "provincia": "palpa",
+    "ubigeo": "1104",
+    "departamento_id": 11
+  },
+  {
+    "id": 103,
+    "provincia": "pisco",
+    "ubigeo": "1105",
+    "departamento_id": 11
+  },
+  {
+    "id": 104,
+    "provincia": "huancayo",
+    "ubigeo": "1201",
+    "departamento_id": 12
+  },
+  {
+    "id": 105,
+    "provincia": "concepcion",
+    "ubigeo": "1202",
+    "departamento_id": 12
+  },
+  {
+    "id": 106,
+    "provincia": "chanchamayo",
+    "ubigeo": "1203",
+    "departamento_id": 12
+  },
+  {
+    "id": 107,
+    "provincia": "jauja",
+    "ubigeo": "1204",
+    "departamento_id": 12
+  },
+  {
+    "id": 108,
+    "provincia": "junin",
+    "ubigeo": "1205",
+    "departamento_id": 12
+  },
+  {
+    "id": 109,
+    "provincia": "satipo",
+    "ubigeo": "1206",
+    "departamento_id": 12
+  },
+  {
+    "id": 110,
+    "provincia": "tarma",
+    "ubigeo": "1207",
+    "departamento_id": 12
+  },
+  {
+    "id": 111,
+    "provincia": "yauli",
+    "ubigeo": "1208",
+    "departamento_id": 12
+  },
+  {
+    "id": 112,
+    "provincia": "chupaca",
+    "ubigeo": "1209",
+    "departamento_id": 12
+  },
+  {
+    "id": 113,
+    "provincia": "trujillo",
+    "ubigeo": "1301",
+    "departamento_id": 13
+  },
+  {
+    "id": 114,
+    "provincia": "ascope",
+    "ubigeo": "1302",
+    "departamento_id": 13
+  },
+  {
+    "id": 115,
+    "provincia": "bolivar",
+    "ubigeo": "1303",
+    "departamento_id": 13
+  },
+  {
+    "id": 116,
+    "provincia": "chepen",
+    "ubigeo": "1304",
+    "departamento_id": 13
+  },
+  {
+    "id": 117,
+    "provincia": "julcan",
+    "ubigeo": "1305",
+    "departamento_id": 13
+  },
+  {
+    "id": 118,
+    "provincia": "otuzco",
+    "ubigeo": "1306",
+    "departamento_id": 13
+  },
+  {
+    "id": 119,
+    "provincia": "pacasmayo",
+    "ubigeo": "1307",
+    "departamento_id": 13
+  },
+  {
+    "id": 120,
+    "provincia": "pataz",
+    "ubigeo": "1308",
+    "departamento_id": 13
+  },
+  {
+    "id": 121,
+    "provincia": "sanchez carrion",
+    "ubigeo": "1309",
+    "departamento_id": 13
+  },
+  {
+    "id": 122,
+    "provincia": "santiago de chuco",
+    "ubigeo": "1310",
+    "departamento_id": 13
+  },
+  {
+    "id": 123,
+    "provincia": "gran chimu",
+    "ubigeo": "1311",
+    "departamento_id": 13
+  },
+  {
+    "id": 124,
+    "provincia": "viru",
+    "ubigeo": "1312",
+    "departamento_id": 13
+  },
+  {
+    "id": 125,
+    "provincia": "chiclayo",
+    "ubigeo": "1401",
+    "departamento_id": 14
+  },
+  {
+    "id": 126,
+    "provincia": "ferreñafe",
+    "ubigeo": "1402",
+    "departamento_id": 14
+  },
+  {
+    "id": 127,
+    "provincia": "lambayeque",
+    "ubigeo": "1403",
+    "departamento_id": 14
+  },
+  {
+    "id": 128,
+    "provincia": "lima",
+    "ubigeo": "1501",
+    "departamento_id": 15
+  },
+  {
+    "id": 129,
+    "provincia": "barranca",
+    "ubigeo": "1502",
+    "departamento_id": 15
+  },
+  {
+    "id": 130,
+    "provincia": "cajatambo",
+    "ubigeo": "1503",
+    "departamento_id": 15
+  },
+  {
+    "id": 131,
+    "provincia": "canta",
+    "ubigeo": "1504",
+    "departamento_id": 15
+  },
+  {
+    "id": 132,
+    "provincia": "cañete",
+    "ubigeo": "1505",
+    "departamento_id": 15
+  },
+  {
+    "id": 133,
+    "provincia": "huaral",
+    "ubigeo": "1506",
+    "departamento_id": 15
+  },
+  {
+    "id": 134,
+    "provincia": "huarochiri",
+    "ubigeo": "1507",
+    "departamento_id": 15
+  },
+  {
+    "id": 135,
+    "provincia": "huaura",
+    "ubigeo": "1508",
+    "departamento_id": 15
+  },
+  {
+    "id": 136,
+    "provincia": "oyon",
+    "ubigeo": "1509",
+    "departamento_id": 15
+  },
+  {
+    "id": 137,
+    "provincia": "yauyos",
+    "ubigeo": "1510",
+    "departamento_id": 15
+  },
+  {
+    "id": 138,
+    "provincia": "maynas",
+    "ubigeo": "1601",
+    "departamento_id": 16
+  },
+  {
+    "id": 139,
+    "provincia": "alto amazonas",
+    "ubigeo": "1602",
+    "departamento_id": 16
+  },
+  {
+    "id": 140,
+    "provincia": "loreto",
+    "ubigeo": "1603",
+    "departamento_id": 16
+  },
+  {
+    "id": 141,
+    "provincia": "mariscal ramon castilla",
+    "ubigeo": "1604",
+    "departamento_id": 16
+  },
+  {
+    "id": 142,
+    "provincia": "requena",
+    "ubigeo": "1605",
+    "departamento_id": 16
+  },
+  {
+    "id": 143,
+    "provincia": "ucayali",
+    "ubigeo": "1606",
+    "departamento_id": 16
+  },
+  {
+    "id": 144,
+    "provincia": "datem del marañon",
+    "ubigeo": "1607",
+    "departamento_id": 16
+  },
+  {
+    "id": 145,
+    "provincia": "putumayo",
+    "ubigeo": "1608",
+    "departamento_id": 16
+  },
+  {
+    "id": 146,
+    "provincia": "tambopata",
+    "ubigeo": "1701",
+    "departamento_id": 17
+  },
+  {
+    "id": 147,
+    "provincia": "manu",
+    "ubigeo": "1702",
+    "departamento_id": 17
+  },
+  {
+    "id": 148,
+    "provincia": "tahuamanu",
+    "ubigeo": "1703",
+    "departamento_id": 17
+  },
+  {
+    "id": 149,
+    "provincia": "mariscal nieto",
+    "ubigeo": "1801",
+    "departamento_id": 18
+  },
+  {
+    "id": 150,
+    "provincia": "general sanchez cerro",
+    "ubigeo": "1802",
+    "departamento_id": 18
+  },
+  {
+    "id": 151,
+    "provincia": "ilo",
+    "ubigeo": "1803",
+    "departamento_id": 18
+  },
+  {
+    "id": 152,
+    "provincia": "pasco",
+    "ubigeo": "1901",
+    "departamento_id": 19
+  },
+  {
+    "id": 153,
+    "provincia": "daniel alcides carrion",
+    "ubigeo": "1902",
+    "departamento_id": 19
+  },
+  {
+    "id": 154,
+    "provincia": "oxapampa",
+    "ubigeo": "1903",
+    "departamento_id": 19
+  },
+  {
+    "id": 155,
+    "provincia": "piura",
+    "ubigeo": "2001",
+    "departamento_id": 20
+  },
+  {
+    "id": 156,
+    "provincia": "ayabaca",
+    "ubigeo": "2002",
+    "departamento_id": 20
+  },
+  {
+    "id": 157,
+    "provincia": "huancabamba",
+    "ubigeo": "2003",
+    "departamento_id": 20
+  },
+  {
+    "id": 158,
+    "provincia": "morropon",
+    "ubigeo": "2004",
+    "departamento_id": 20
+  },
+  {
+    "id": 159,
+    "provincia": "paita",
+    "ubigeo": "2005",
+    "departamento_id": 20
+  },
+  {
+    "id": 160,
+    "provincia": "sullana",
+    "ubigeo": "2006",
+    "departamento_id": 20
+  },
+  {
+    "id": 161,
+    "provincia": "talara",
+    "ubigeo": "2007",
+    "departamento_id": 20
+  },
+  {
+    "id": 162,
+    "provincia": "sechura",
+    "ubigeo": "2008",
+    "departamento_id": 20
+  },
+  {
+    "id": 163,
+    "provincia": "puno",
+    "ubigeo": "2101",
+    "departamento_id": 21
+  },
+  {
+    "id": 164,
+    "provincia": "azangaro",
+    "ubigeo": "2102",
+    "departamento_id": 21
+  },
+  {
+    "id": 165,
+    "provincia": "carabaya",
+    "ubigeo": "2103",
+    "departamento_id": 21
+  },
+  {
+    "id": 166,
+    "provincia": "chucuito",
+    "ubigeo": "2104",
+    "departamento_id": 21
+  },
+  {
+    "id": 167,
+    "provincia": "el collao",
+    "ubigeo": "2105",
+    "departamento_id": 21
+  },
+  {
+    "id": 168,
+    "provincia": "huancane",
+    "ubigeo": "2106",
+    "departamento_id": 21
+  },
+  {
+    "id": 169,
+    "provincia": "lampa",
+    "ubigeo": "2107",
+    "departamento_id": 21
+  },
+  {
+    "id": 170,
+    "provincia": "melgar",
+    "ubigeo": "2108",
+    "departamento_id": 21
+  },
+  {
+    "id": 171,
+    "provincia": "moho",
+    "ubigeo": "2109",
+    "departamento_id": 21
+  },
+  {
+    "id": 172,
+    "provincia": "san antonio de putina",
+    "ubigeo": "2110",
+    "departamento_id": 21
+  },
+  {
+    "id": 173,
+    "provincia": "san roman",
+    "ubigeo": "2111",
+    "departamento_id": 21
+  },
+  {
+    "id": 174,
+    "provincia": "sandia",
+    "ubigeo": "2112",
+    "departamento_id": 21
+  },
+  {
+    "id": 175,
+    "provincia": "yunguyo",
+    "ubigeo": "2113",
+    "departamento_id": 21
+  },
+  {
+    "id": 176,
+    "provincia": "moyobamba",
+    "ubigeo": "2201",
+    "departamento_id": 22
+  },
+  {
+    "id": 177,
+    "provincia": "bellavista",
+    "ubigeo": "2202",
+    "departamento_id": 22
+  },
+  {
+    "id": 178,
+    "provincia": "el dorado",
+    "ubigeo": "2203",
+    "departamento_id": 22
+  },
+  {
+    "id": 179,
+    "provincia": "huallaga",
+    "ubigeo": "2204",
+    "departamento_id": 22
+  },
+  {
+    "id": 180,
+    "provincia": "lamas",
+    "ubigeo": "2205",
+    "departamento_id": 22
+  },
+  {
+    "id": 181,
+    "provincia": "mariscal caceres",
+    "ubigeo": "2206",
+    "departamento_id": 22
+  },
+  {
+    "id": 182,
+    "provincia": "picota",
+    "ubigeo": "2207",
+    "departamento_id": 22
+  },
+  {
+    "id": 183,
+    "provincia": "rioja",
+    "ubigeo": "2208",
+    "departamento_id": 22
+  },
+  {
+    "id": 184,
+    "provincia": "san martin",
+    "ubigeo": "2209",
+    "departamento_id": 22
+  },
+  {
+    "id": 185,
+    "provincia": "tocache",
+    "ubigeo": "2210",
+    "departamento_id": 22
+  },
+  {
+    "id": 186,
+    "provincia": "tacna",
+    "ubigeo": "2301",
+    "departamento_id": 23
+  },
+  {
+    "id": 187,
+    "provincia": "candarave",
+    "ubigeo": "2302",
+    "departamento_id": 23
+  },
+  {
+    "id": 188,
+    "provincia": "jorge basadre",
+    "ubigeo": "2303",
+    "departamento_id": 23
+  },
+  {
+    "id": 189,
+    "provincia": "tarata",
+    "ubigeo": "2304",
+    "departamento_id": 23
+  },
+  {
+    "id": 190,
+    "provincia": "tumbes",
+    "ubigeo": "2401",
+    "departamento_id": 24
+  },
+  {
+    "id": 191,
+    "provincia": "contralmirante villar",
+    "ubigeo": "2402",
+    "departamento_id": 24
+  },
+  {
+    "id": 192,
+    "provincia": "zarumilla",
+    "ubigeo": "2403",
+    "departamento_id": 24
+  },
+  {
+    "id": 193,
+    "provincia": "coronel portillo",
+    "ubigeo": "2501",
+    "departamento_id": 25
+  },
+  {
+    "id": 194,
+    "provincia": "atalaya",
+    "ubigeo": "2502",
+    "departamento_id": 25
+  },
+  {
+    "id": 195,
+    "provincia": "padre abad",
+    "ubigeo": "2503",
+    "departamento_id": 25
+  },
+  {
+    "id": 196,
+    "provincia": "purus",
+    "ubigeo": "2504",
+    "departamento_id": 25
+  }
+]

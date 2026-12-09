@@ -1,35 +1,31 @@
-# dependencias
+# Dependencias
 node_modules
 .pnp
-.pnp.js
+.pnp.*
+.yarn
 
-# builds de cada app
-apps/web/.next
-apps/web/out
-apps/web/.turbo
+# Builds y caché del monorepo
+**/.next
+**/out
+**/dist
+**/.turbo
+**/build
+**/lib
+**/.vercel
+coverage
 
-apps/hosting-edu-platform/dist
-apps/hosting-edu-platform/.turbo
-
-apps/api/lib
-apps/api/dist
-apps/api/.turbo
-
-# firebase
+# Firebase
 .firebase
 firebase-debug.log
 .firebaserc
+.dataconnect
 
-# archivos de lock
+# Archivos de lock y logs
 pnpm-lock.yaml
 yarn.lock
 package-lock.json
-
-# logs y cache
 *.log
 *.cache
-coverage
 
-# env
-.env
-apps/platform/.env.local
+# Variables de entorno
+.env*

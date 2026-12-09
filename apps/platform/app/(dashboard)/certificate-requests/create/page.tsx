@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 
 import { saveCertificate } from '@/app/actions/certificate-actions';
 import { type Certificate } from '@/lib/validations/certificate';
-import { CertificateRequestForm } from '@/app/(dashboard)/components/certificate-requests/certificate-requests-form';
+import { CertificateRequestForm } from '@/components/certificate-requests/certificate-requests-form';
 
 export default function NewCertificateRequestPage() {
   const router = useRouter();

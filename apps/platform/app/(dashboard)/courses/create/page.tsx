@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 
 import { Course } from '@/lib/validations/course';
-import { CourseForm } from '@/app/(dashboard)/components/courses/course-form';
+import { CourseForm } from '@/components/courses/course-form';
 import { saveCourse } from '@/app/actions/course-actions';
 
 export default function NewCoursePage() {

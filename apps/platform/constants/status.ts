@@ -2,7 +2,7 @@ import {CircleCheck, CircleMinus, CircleX} from "lucide-react";
 
 export const STATUS_LABELS = {
     active: {
-        label: 'Activado',
+        label: 'Activo',
         icon: CircleCheck,
         color: 'text-success',
     },

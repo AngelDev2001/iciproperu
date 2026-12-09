@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 
 import { updateCourse } from '@/app/actions/course-actions';
 import { Course } from '@/lib/validations/course';
-import { CourseForm } from '@/app/(dashboard)/components/courses/course-form';
+import { CourseForm } from '@/components/courses/course-form';
 
 interface EditCourseClientProps {
   courseId: string;
