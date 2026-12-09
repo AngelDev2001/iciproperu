@@ -89,7 +89,7 @@ export function Hero() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isResetting, setIsResetting] = useState(false);
 
-  // Avance automático card por card hacia la izquierda en móvil/tablet
+  // Avance automático card por card hacia la izquierda en todas las vistas
   useEffect(() => {
     const timer = setInterval(() => {
       setIsResetting(false);
@@ -268,12 +268,11 @@ export function Hero() {
         </div>
       </div>
 
-      {/* Tarjetas de Áreas Académicas */}
+      {/* Tarjetas de Áreas Académicas: Carrusel Infinito Card por Card en todas las vistas */}
       <div className="relative z-20 -mt-20 sm:-mt-24 lg:-mt-32">
-        {/* Vista Móvil y Tablet (< lg): Carrusel Card por Card sin degradado lateral */}
-        <div className="lg:hidden overflow-hidden px-4 py-3">
+        <div className="mx-auto max-w-6xl overflow-hidden px-4 lg:px-0 py-3">
           <motion.div
-            className="flex [--step:182px] sm:[--step:212px]"
+            className="flex [--step:182px] sm:[--step:212px] lg:[--step:195.2px]"
             animate={{ x: `calc(-${activeIndex} * var(--step))` }}
             transition={isResetting ? { duration: 0 } : { duration: 0.55, ease: [0.25, 1, 0.5, 1] }}
             onAnimationComplete={handleCarouselComplete}
@@ -281,29 +280,13 @@ export function Hero() {
             {loopedAreas.map((area, idx) => (
               <div
                 key={`${area.title}-${idx}`}
-                className="w-[168px] sm:w-[196px] shrink-0 mr-3.5 sm:mr-4"
+                className="w-[168px] sm:w-[196px] lg:w-[175.2px] shrink-0 mr-3.5 sm:mr-4 lg:mr-5"
               >
                 <AreaCard area={area} />
               </div>
             ))}
           </motion.div>
         </div>
-
-        {/* Vista Desktop (lg+): Grilla fija de 6 columnas */}
-        <ContentWidth className="hidden lg:block">
-          <div className="mx-auto grid max-w-6xl grid-cols-6 gap-5">
-            {academicAreas.map((area, index) => (
-              <motion.div
-                key={area.title}
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.2 + index * 0.05 }}
-              >
-                <AreaCard area={area} />
-              </motion.div>
-            ))}
-          </div>
-        </ContentWidth>
       </div>
     </section>
   );
