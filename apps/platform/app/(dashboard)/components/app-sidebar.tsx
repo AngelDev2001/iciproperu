@@ -1,9 +1,13 @@
 'use client';
 
 import * as React from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import {
+  IconBell,
   IconBook,
   IconBriefcase,
+  IconClipboardCheck,
   IconFileCertificate,
   IconLayoutDashboard,
   IconList,
@@ -12,6 +16,7 @@ import {
   IconUsers,
 } from '@tabler/icons-react';
 
+import { Button } from '@/components/ui/button';
 import {
   Sidebar,
   SidebarContent,
@@ -20,13 +25,17 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from '@/components/ui/sidebar';
-import {NavMain} from '@/app/(dashboard)/components/nav-main';
-import {NavSecondary} from '@/app/(dashboard)/components/nav-secondary';
-import {NavUser} from '@/app/(dashboard)/components/nav-user';
-import Link from 'next/link';
+import { type NavItem, NavMain } from '@/app/(dashboard)/components/nav-main';
+import { NavSecondary } from '@/app/(dashboard)/components/nav-secondary';
+import { NavUser } from '@/app/(dashboard)/components/nav-user';
 
-const data = {
+const data: {
+  user: { name: string; email: string; avatar: string };
+  navMain: NavItem[];
+  navSecondary: NavItem[];
+} = {
   user: {
     name: 'Angel Gala',
     email: 'galafloresangelemilio@gmail.com',
@@ -35,17 +44,15 @@ const data = {
   navMain: [
     {
       title: 'Dashboard',
-      url: '#',
+      url: '/',
       icon: IconLayoutDashboard,
     },
     {
       title: 'Administración',
-      url: '#',
       icon: IconBriefcase,
       items: [
         {
           title: 'Usuarios',
-          url: '#',
           icon: IconUsers,
           items: [
             {
@@ -62,7 +69,6 @@ const data = {
         },
         {
           title: 'Roles y Permisos',
-          url: '/',
           icon: IconShieldCheck,
           items: [
             {
@@ -81,7 +87,6 @@ const data = {
     },
     {
       title: 'Cursos',
-      url: '#',
       icon: IconBook,
       items: [
         {
@@ -98,7 +103,6 @@ const data = {
     },
     {
       title: 'Solicitud de Certificados',
-      url: '#',
       icon: IconFileCertificate,
       items: [
         {
@@ -113,30 +117,73 @@ const data = {
         },
       ],
     },
+    {
+      title: 'Asistencias',
+      icon: IconClipboardCheck,
+      items: [
+        {
+          title: 'Registrar',
+          url: '/attendances/create',
+          icon: IconPlus,
+        },
+        {
+          title: 'Lista',
+          url: '/attendances',
+          icon: IconList,
+        },
+      ],
+    },
   ],
-  navClouds: [],
   navSecondary: [],
 };
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const pathname = usePathname();
+  const { isMobile, setOpenMobile } = useSidebar();
+
+  React.useEffect(() => {
+    if (isMobile) {
+      setOpenMobile(false);
+    }
+  }, [pathname, isMobile, setOpenMobile]);
+
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
         <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton asChild className="data-[slot=sidebar-menu-button]:p-1.5!">
-              <Link href="/" className="flex items-center gap-2">
-                <img src="/logo-iciproperu.png" alt="Logo de Icipro Peru" className="h-8" />
-                <span className="text-base font-semibold">Icipro Perú</span>
+          <SidebarMenuItem className="flex items-center justify-between gap-2">
+            <SidebarMenuButton
+              asChild
+              aria-controls="sidebar-menu-item-1"
+              className="flex-1 data-[slot=sidebar-menu-button]:p-1.5!"
+            >
+              <Link href="/" className="flex items-center gap-2.5">
+                <img src="/logo-iciproperu.png" alt="Logo de Icipro Perú" className="h-8 w-auto" />
+                <span className="truncate text-base font-semibold tracking-tight">Icipro Perú</span>
               </Link>
             </SidebarMenuButton>
+
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              className="size-8 shrink-0 text-muted-foreground hover:text-foreground"
+              aria-label="Notificaciones"
+              title="Notificaciones"
+            >
+              <IconBell size={18} stroke={1.75} />
+            </Button>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
+
       <SidebarContent>
         <NavMain items={data.navMain} />
-        <NavSecondary items={data.navSecondary} className="mt-auto" />
+        {data.navSecondary.length > 0 && (
+          <NavSecondary items={data.navSecondary} className="mt-auto" />
+        )}
       </SidebarContent>
+
       <SidebarFooter>
         <NavUser user={data.user} />
       </SidebarFooter>
