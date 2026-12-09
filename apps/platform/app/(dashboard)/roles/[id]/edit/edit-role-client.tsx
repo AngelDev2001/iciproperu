@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 
 import { updateRole } from '@/app/actions/role-actions';
 import { RoleFormValues } from '@/lib/validations/role';
-import { RoleForm } from '@/app/(dashboard)/components/roles/role-form';
+import { RoleForm } from '@/components/roles/role-form';
 
 interface EditRoleClientProps {
   roleId: string;
