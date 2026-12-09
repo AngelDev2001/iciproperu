@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { animate, motion, useMotionValue } from 'framer-motion';
+import { animate, motion, type PanInfo, useMotionValue } from 'framer-motion';
 import Image from 'next/image';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
 import { ContentWidth } from '@/components/ContentWidth';
 
 const BANNERS = [
@@ -41,7 +41,7 @@ export function BannerCarousel() {
     }
   }, [index, x]);
 
-  const onDragEnd = (e: any, { offset, velocity }: any) => {
+  const onDragEnd = (_: MouseEvent | TouchEvent | PointerEvent, { offset, velocity }: PanInfo) => {
     const width = containerRef.current?.offsetWidth || 0;
     const swipeConfidenceThreshold = 10000;
     const swipe = Math.abs(offset.x) * velocity.x;
@@ -58,21 +58,25 @@ export function BannerCarousel() {
   };
 
   return (
-    <section className="w-full bg-background border-y border-border py-4">
+    <section className="w-full bg-background pt-2 pb-8 sm:pt-4 sm:pb-10">
       <ContentWidth>
-        <div className="group relative overflow-hidden rounded-xl" ref={containerRef}>
+        <div className="group relative overflow-hidden rounded-2xl shadow-sm" ref={containerRef}>
           <button
+            type="button"
             onClick={handlePrev}
-            className="absolute left-4 top-1/2 -translate-y-1/2 z-30 p-2 rounded-full bg-black/30 backdrop-blur-md border border-white/20 text-white opacity-0 group-hover:opacity-100 transition-all hover:bg-black/50"
+            aria-label="Banner anterior"
+            className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 z-30 flex size-9 items-center justify-center rounded-full bg-black/35 backdrop-blur-md border border-white/20 text-white opacity-0 group-hover:opacity-100 transition-all hover:bg-black/55 cursor-pointer"
           >
-            <ChevronLeft size={18} />
+            <IconChevronLeft className="size-4.5" stroke={2} />
           </button>
 
           <button
+            type="button"
             onClick={handleNext}
-            className="absolute right-4 top-1/2 -translate-y-1/2 z-30 p-2 rounded-full bg-black/30 backdrop-blur-md border border-white/20 text-white opacity-0 group-hover:opacity-100 transition-all hover:bg-black/50"
+            aria-label="Siguiente banner"
+            className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-30 flex size-9 items-center justify-center rounded-full bg-black/35 backdrop-blur-md border border-white/20 text-white opacity-0 group-hover:opacity-100 transition-all hover:bg-black/55 cursor-pointer"
           >
-            <ChevronRight size={18} />
+            <IconChevronRight className="size-4.5" stroke={2} />
           </button>
 
           <motion.div
@@ -85,14 +89,14 @@ export function BannerCarousel() {
             {BANNERS.map((banner) => (
               <div
                 key={banner.id}
-                className="relative w-full aspect-3/1 md:aspect-4/1 lg:aspect-5/1 shrink-0 select-none px-1"
+                className="relative w-full aspect-3/1 md:aspect-4/1 lg:aspect-5/1 shrink-0 select-none"
               >
-                <div className="relative w-full h-full overflow-hidden rounded-lg">
+                <div className="relative w-full h-full overflow-hidden rounded-2xl">
                   <Image
                     src={banner.src}
                     alt={banner.alt}
                     fill
-                    className="pointer-events-none"
+                    className="object-cover pointer-events-none"
                     priority
                   />
                 </div>
