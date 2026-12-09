@@ -1,68 +1,390 @@
-import React from 'react';
+'use client';
+
+import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
+  IconArrowRight,
+  IconArrowUpRight,
+  IconBriefcase,
+  IconClock,
+  IconCpu,
+  IconDeviceLaptop,
+  IconMail,
+  IconMapPin,
+  IconMenu2,
+  IconPhone,
+  IconSchool,
+  IconSparkles,
+} from '@tabler/icons-react';
+import {
   NavigationMenu,
+  NavigationMenuContent,
   NavigationMenuItem,
   NavigationMenuLink,
   NavigationMenuList,
+  NavigationMenuTrigger,
   navigationMenuTriggerStyle,
 } from '@/components/ui/navigation-menu';
-import {Button} from '@/components/ui/button';
-import {cn} from '@/lib/utils';
-import {ContentWidth} from '@/components/ContentWidth';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { ContentWidth } from '@/components/ContentWidth';
 
-const navItems = [
+const featuredCourses = [
+  {
+    title: 'Estrategia de Negocios',
+    category: 'Programa',
+    duration: 'Certificación verificable',
+    modality: 'Modalidad virtual',
+    href: '/cursos/estrategia-de-negocios',
+    icon: IconBriefcase,
+  },
+  {
+    title: 'Liderazgo Tecnológico',
+    category: 'Programa',
+    duration: 'Certificación verificable',
+    modality: 'Modalidad virtual',
+    href: '/cursos/liderazgo-tecnologico',
+    icon: IconCpu,
+  },
+  {
+    title: 'Innovación Digital',
+    category: 'Programa',
+    duration: 'Certificación verificable',
+    modality: 'Modalidad virtual',
+    href: '/cursos/innovacion-digital',
+    icon: IconSparkles,
+  },
+  {
+    title: 'Ofimática y Herramientas Digitales',
+    category: 'Especialización',
+    duration: 'Certificación verificable',
+    modality: 'Práctico aplicado',
+    href: '/cursos/ofimatica-herramientas-digitales',
+    icon: IconDeviceLaptop,
+  },
+];
+
+const navLinks = [
   { title: 'Inicio', href: '/' },
   { title: 'Nosotros', href: '/nosotros' },
-  { title: 'Cursos', href: '/cursos' },
-  { title: 'Contacto', href: '/contacto' },
+  { title: 'Verificar Certificado', href: '/certificados' },
 ];
 
 export function Header() {
-  return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60">
-      <ContentWidth>
-        <div className="container mx-auto flex h-20 items-center justify-between px-4">
-          <div className="flex items-center gap-2">
-            <Link href="/" className="flex items-center space-x-2">
-              <Image
-                src="/logo-iciproperu.png"
-                alt="ICIPRO - Instituto de Capacitación Integral Profesional"
-                width={60}
-                height={60}
-                priority
-                className="object-contain"
-              />
-            </Link>
-          </div>
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-          <NavigationMenu className="hidden md:flex">
-            <NavigationMenuList>
-              {navItems.map((item) => (
+  return (
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/85">
+      {/* 1. Top Bar Institucional */}
+      <div className="bg-primary text-primary-foreground text-xs">
+        <ContentWidth>
+          <div className="container mx-auto flex h-9 sm:h-10 items-center justify-between px-4">
+            <div className="flex items-center gap-4 lg:gap-6">
+              <a
+                href="tel:+51947979136"
+                className="flex items-center gap-1.5 text-primary-foreground/95 hover:text-white transition-colors"
+              >
+                <IconPhone className="size-3.5 shrink-0 text-emerald-300" stroke={1.8} />
+                <span>+51 947 979 136</span>
+              </a>
+
+              <div className="hidden md:flex items-center gap-1.5 text-primary-foreground/85">
+                <IconMapPin className="size-3.5 shrink-0 text-emerald-300" stroke={1.8} />
+                <span>Calle Tres de Mayo L2, Santa Rosa de Lima</span>
+              </div>
+
+              <div className="hidden xl:flex items-center gap-1.5 text-primary-foreground/85">
+                <IconClock className="size-3.5 shrink-0 text-emerald-300" stroke={1.8} />
+                <span>Lun - Dom: 7:00 AM - 12:00 PM</span>
+              </div>
+            </div>
+
+            <div className="flex items-center">
+              <Link
+                href="/aula-virtual"
+                className="inline-flex items-center gap-1.5 font-medium text-white hover:text-emerald-200 transition-colors"
+              >
+                <IconSchool className="size-4 shrink-0 text-emerald-300" stroke={1.8} />
+                <span>Aula Virtual</span>
+              </Link>
+            </div>
+          </div>
+        </ContentWidth>
+      </div>
+
+      {/* 2. Navbar Principal */}
+      <ContentWidth>
+        <div className="container mx-auto flex h-18 sm:h-20 items-center justify-between gap-2 px-4">
+          {/* Logo institucional */}
+          <Link href="/" className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            <Image
+              src="/logo-iciproperu.png"
+              alt="ICIPRO PERÚ - Santa Rosa de Lima"
+              width={52}
+              height={52}
+              priority
+              className="size-11 sm:size-[52px] object-contain"
+            />
+            <div className="flex flex-col">
+              <span className="text-sm sm:text-base font-extrabold text-foreground leading-none">
+                ICIPRO PERÚ
+              </span>
+              <span className="text-[10px] sm:text-[11px] font-medium text-muted-foreground uppercase mt-1">
+                Santa Rosa de Lima
+              </span>
+            </div>
+          </Link>
+
+          {/* Navegación Desktop (lg+ para evitar compresión en tablets) */}
+          <NavigationMenu className="hidden lg:flex">
+            <NavigationMenuList className="gap-1">
+              <NavigationMenuItem>
+                <NavigationMenuLink asChild>
+                  <Link
+                    href="/"
+                    className={cn(
+                      navigationMenuTriggerStyle(),
+                      'bg-transparent hover:text-primary font-medium',
+                    )}
+                  >
+                    Inicio
+                  </Link>
+                </NavigationMenuLink>
+              </NavigationMenuItem>
+
+              {/* Submenú Mega-Menu: Nuestros Cursos */}
+              <NavigationMenuItem>
+                <NavigationMenuTrigger className="bg-transparent hover:text-primary font-medium">
+                  Nuestros Cursos
+                </NavigationMenuTrigger>
+                <NavigationMenuContent>
+                  <div className="grid w-[720px] xl:w-[780px] grid-cols-12 overflow-hidden">
+                    {/* Columna Izquierda: Contexto Institucional */}
+                    <div className="col-span-4 flex flex-col justify-between border-r border-border bg-muted/50 p-5 text-left">
+                      <div className="space-y-2">
+                        <span className="text-[11px] font-semibold uppercase text-primary">
+                          Formación Continua
+                        </span>
+                        <h3 className="text-base font-bold text-foreground leading-snug">
+                          Catálogo Académico
+                        </h3>
+                        <p className="text-xs leading-relaxed text-muted-foreground">
+                          Programas especializados con certificación digital verificable mediante
+                          código único y QR.
+                        </p>
+                      </div>
+
+                      <div className="pt-6">
+                        <Link
+                          href="/cursos"
+                          className="group inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary/80 transition-colors"
+                        >
+                          <span>Ver todos los cursos</span>
+                          <IconArrowRight
+                            className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                            stroke={2}
+                          />
+                        </Link>
+                      </div>
+                    </div>
+
+                    {/* Columna Derecha: Lista de cursos con íconos */}
+                    <div className="col-span-8 p-4 text-left">
+                      <div className="mb-2 px-3">
+                        <span className="text-[11px] font-semibold uppercase text-muted-foreground">
+                          Programas Destacados
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {featuredCourses.map((course) => {
+                          const Icon = course.icon;
+                          return (
+                            <NavigationMenuLink key={course.title} asChild>
+                              <Link
+                                href={course.href}
+                                className="group flex flex-row items-start gap-3 rounded-lg p-3 text-left transition-colors hover:bg-muted/80"
+                              >
+                                <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                                  <Icon className="size-4.5" stroke={1.75} />
+                                </div>
+
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-center justify-between gap-1">
+                                    <span className="text-[11px] font-semibold uppercase text-primary">
+                                      {course.category}
+                                    </span>
+                                    <IconArrowUpRight
+                                      className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-hover:text-primary"
+                                      stroke={1.75}
+                                    />
+                                  </div>
+
+                                  <p className="mt-0.5 text-[13px] font-semibold leading-snug text-foreground group-hover:text-primary transition-colors">
+                                    {course.title}
+                                  </p>
+
+                                  <p className="mt-1.5 text-[11px] text-muted-foreground">
+                                    {course.duration} · {course.modality}
+                                  </p>
+                                </div>
+                              </Link>
+                            </NavigationMenuLink>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                </NavigationMenuContent>
+              </NavigationMenuItem>
+
+              {navLinks.slice(1).map((item) => (
                 <NavigationMenuItem key={item.title}>
-                  <Link href={item.href} passHref>
-                    <NavigationMenuLink
+                  <NavigationMenuLink asChild>
+                    <Link
+                      href={item.href}
                       className={cn(
                         navigationMenuTriggerStyle(),
-                        'bg-transparent hover:text-primary transition-colors font-medium',
+                        'bg-transparent hover:text-primary font-medium',
                       )}
                     >
                       {item.title}
-                    </NavigationMenuLink>
-                  </Link>
+                    </Link>
+                  </NavigationMenuLink>
                 </NavigationMenuItem>
               ))}
             </NavigationMenuList>
           </NavigationMenu>
 
-          <div className="flex items-center gap-4">
+          {/* CTA Principal + Menú Móvil/Tablet */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <Button
-              variant="default"
-              className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-6 shadow-md transition-all active:scale-95"
+              asChild
+              className="rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-4 sm:px-6 h-9 sm:h-10 text-xs sm:text-sm shadow-sm transition-all active:scale-95"
             >
-              Aula Virtual
+              <Link href="/contacto">Contáctanos</Link>
             </Button>
+
+            {/* Drawer Móvil y Tablet (< lg) */}
+            <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="lg:hidden size-9 sm:size-10 rounded-full"
+                  aria-label="Abrir menú"
+                >
+                  <IconMenu2 className="size-5" stroke={1.75} />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="flex w-[88vw] max-w-[360px] flex-col p-0">
+                <SheetHeader className="border-b border-border px-5 py-4 text-left">
+                  <SheetTitle className="flex items-center gap-3">
+                    <Image
+                      src="/logo-iciproperu.png"
+                      alt="ICIPRO PERÚ"
+                      width={40}
+                      height={40}
+                      className="object-contain"
+                    />
+                    <div className="flex flex-col">
+                      <span className="text-sm font-extrabold leading-none text-foreground">
+                        ICIPRO PERÚ
+                      </span>
+                      <span className="text-[10px] font-medium text-muted-foreground uppercase mt-1">
+                        Santa Rosa de Lima
+                      </span>
+                    </div>
+                  </SheetTitle>
+                </SheetHeader>
+
+                <div className="flex-1 overflow-y-auto px-5 py-4">
+                  <nav className="flex flex-col gap-1">
+                    {navLinks.map((item) => (
+                      <Link
+                        key={item.title}
+                        href={item.href}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+                      >
+                        {item.title}
+                      </Link>
+                    ))}
+                  </nav>
+
+                  {/* Lista rápida de cursos en móvil/tablet */}
+                  <div className="mt-4 border-t border-border pt-4">
+                    <div className="mb-2 flex items-center justify-between px-3">
+                      <span className="text-[11px] font-semibold uppercase text-muted-foreground">
+                        Nuestros Cursos
+                      </span>
+                      <Link
+                        href="/cursos"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="text-xs font-semibold text-primary hover:underline"
+                      >
+                        Ver todos
+                      </Link>
+                    </div>
+
+                    <div className="flex flex-col gap-1">
+                      {featuredCourses.map((course) => {
+                        const Icon = course.icon;
+                        return (
+                          <Link
+                            key={course.title}
+                            href={course.href}
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                          >
+                            <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-secondary text-primary">
+                              <Icon className="size-4" stroke={1.75} />
+                            </div>
+                            <span className="leading-snug">{course.title}</span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Información de contacto institucional en móvil */}
+                  <div className="mt-4 space-y-2 border-t border-border pt-4 px-3 text-xs text-muted-foreground">
+                    <div className="flex items-start gap-2">
+                      <IconMapPin className="size-3.5 shrink-0 text-primary mt-0.5" stroke={1.75} />
+                      <span>Calle Tres de Mayo L2, Santa Rosa de Lima</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <IconClock className="size-3.5 shrink-0 text-primary" stroke={1.75} />
+                      <span>Lun - Dom: 7:00 AM - 12:00 PM</span>
+                    </div>
+                    <a
+                      href="mailto:administracion@iciproperu.com"
+                      className="flex items-center gap-2 hover:text-primary transition-colors"
+                    >
+                      <IconMail className="size-3.5 shrink-0 text-primary" stroke={1.75} />
+                      <span>administracion@iciproperu.com</span>
+                    </a>
+                  </div>
+                </div>
+
+                {/* Botones inferiores con margen correcto */}
+                <div className="border-t border-border bg-muted/30 p-5 flex flex-col gap-2.5">
+                  <Button asChild variant="outline" className="w-full rounded-full gap-2">
+                    <Link href="/aula-virtual" onClick={() => setMobileMenuOpen(false)}>
+                      <IconSchool className="size-4 text-primary" stroke={1.75} />
+                      Ingresar al Aula Virtual
+                    </Link>
+                  </Button>
+                  <Button asChild className="w-full rounded-full">
+                    <Link href="/contacto" onClick={() => setMobileMenuOpen(false)}>
+                      Contáctanos
+                    </Link>
+                  </Button>
+                </div>
+              </SheetContent>
+            </Sheet>
           </div>
         </div>
       </ContentWidth>
