@@ -1,6 +1,6 @@
 import { Hero } from '@/sections/Hero';
+import { FeaturedCourses } from '@/sections/FeaturedCourses';
 import { Info } from '@/sections/Info';
-import { CertificateVerification } from '@/sections/CertificateVerification';
 import { Newsletter } from '@/sections/Newsletter';
 import { BannerCarousel } from '@/sections/BannerCarrousel';
 
@@ -9,8 +9,8 @@ export default function Home() {
     <div>
       <Hero />
       <BannerCarousel />
+      <FeaturedCourses />
       <Info />
-      <CertificateVerification />
       <Newsletter />
     </div>
   );
