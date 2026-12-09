@@ -266,7 +266,7 @@ export function Footer() {
         <div className="flex flex-col items-center justify-between gap-4 border-t border-emerald-400/15 pt-6 sm:flex-row">
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left text-xs text-emerald-100/70">
             <p>&copy; 2023 - {currentYear} Instituto ICIPRO. Todos los derechos reservados.</p>
-            <span className="hidden sm:inline text-emerald-400/30">•</span>
+            <span className="hidden sm:inline text-emerald-400/30">|</span>
             <p>
               Desarrollado por{' '}
               <a
