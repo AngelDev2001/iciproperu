@@ -175,7 +175,7 @@ export function SectionCards({ metrics }: { metrics: DashboardMetrics }) {
           <Card
             key={item.id}
             className={cn(
-              '@container/card flex flex-col justify-between shadow-xs transition-colors',
+              '@container/card flex flex-col justify-between shadow-xs transition-colors p-0 pt-3',
               item.styles.card,
             )}
           >

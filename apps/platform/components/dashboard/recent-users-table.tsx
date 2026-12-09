@@ -47,9 +47,9 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { UserProfileRecord } from '@/app/(dashboard)/components/users/user-form';
+import { UserProfileRecord } from '@/components/users/user-form';
 import { getRoleLabel } from '@/helpers/userHelpers';
-import { getStatusBadgeInfo } from '@/app/(dashboard)/components/users/user-card';
+import { getStatusBadgeInfo } from '@/components/users/user-card';
 
 class UserProfileRecord {}
 
