@@ -15,10 +15,25 @@ export async function GET(request: NextRequest) {
 
     let query = supabase
       .from('courses')
-      .select('id, title, description, course_code, image_url, modality, modules, created_at')
+      .select(
+        `
+        id,
+        title,
+        description,
+        course_code,
+        image_url,
+        modality,
+        created_at,
+        modules:course_modules (
+          title,
+          order
+        )
+      `,
+      )
       .eq('is_deleted', false)
       .eq('status', 'active')
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false })
+      .order('order', { referencedTable: 'course_modules', ascending: true });
 
     if (modality && ['online', 'in_person', 'hybrid'].includes(modality)) {
       query = query.eq('modality', modality);
@@ -32,7 +47,10 @@ export async function GET(request: NextRequest) {
 
     if (error) {
       console.error('Error en API pública de cursos:', error);
-      return jsonWithCors({ success: false, error: 'Error al obtener cursos' }, { status: 500 });
+      return jsonWithCors(
+        { success: false, error: 'Error al obtener cursos', details: error.message },
+        { status: 500 },
+      );
     }
 
     return jsonWithCors({
