@@ -525,7 +525,7 @@ export function CoursesCatalog({ initialData }: CoursesCatalogProps) {
 
           <PermissionGate module="courses" action="create">
             <Button asChild size="sm" className="h-9 gap-1.5 px-3.5 text-xs sm:text-sm">
-              <Link href="/courses/new">
+              <Link href="/courses/create">
                 <IconPlus className="size-4" stroke={2} />
                 <span>Nuevo Curso</span>
               </Link>

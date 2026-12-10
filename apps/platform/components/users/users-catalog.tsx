@@ -562,7 +562,7 @@ export function UsersCatalog({ initialData }: UsersCatalogProps) {
 
           <PermissionGate module="users" action="create">
             <Button asChild size="sm" className="h-9 gap-1.5 px-3.5 text-xs sm:text-sm">
-              <Link href="/users/new">
+              <Link href="/users/create">
                 <IconPlus className="size-4" stroke={2} />
                 <span>Nuevo Usuario</span>
               </Link>
