@@ -22,7 +22,7 @@ import { ContentWidth } from '@/components/ContentWidth';
 const interestLinks = [
   {
     name: 'Verificador de Certificados',
-    href: '/certificados',
+    href: '/verificar-certificado',
     icon: IconAward,
   },
   {

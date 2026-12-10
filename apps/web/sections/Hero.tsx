@@ -110,10 +110,10 @@ export function Hero() {
     e.preventDefault();
     const query = certificateCode.trim();
     if (!query) {
-      router.push('/certificados');
+      router.push('/verificar-certificado');
       return;
     }
-    router.push(`/certificados?codigo=${encodeURIComponent(query)}`);
+    router.push(`/verificar-certificado?codigo=${encodeURIComponent(query)}`);
   };
 
   // Duplicamos la lista para permitir el bucle continuo al llegar al final

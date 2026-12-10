@@ -69,7 +69,7 @@ const featuredCourses = [
 const navLinks = [
   { title: 'Inicio', href: '/' },
   { title: 'Nosotros', href: '/nosotros' },
-  { title: 'Verificar Certificado', href: '/certificados' },
+  { title: 'Verificar Certificado', href: '/verificar-certificado' },
 ];
 
 export function Header() {
