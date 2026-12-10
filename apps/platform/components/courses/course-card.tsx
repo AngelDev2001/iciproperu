@@ -35,7 +35,8 @@ import { hasUserPermission } from '@/lib/permissions';
 import { Course } from '@/lib/validations/course';
 import { cn } from '@/lib/utils';
 
-export type CourseWithStatus = Course & {
+export type CourseWithStatus = Omit<Course, 'is_deleted'> & {
+  is_deleted?: boolean;
   status?: string | null;
 };
 
