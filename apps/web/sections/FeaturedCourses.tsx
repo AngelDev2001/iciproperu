@@ -1,12 +1,22 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { IconArrowRight, IconCertificate, IconClock, IconStarFilled } from '@tabler/icons-react';
+import { IconArrowRight, IconBook2, IconCertificate, IconStarFilled } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { ContentWidth } from '@/components/ContentWidth';
+
+interface ApiCourse {
+  id: string;
+  title: string;
+  description: string | null;
+  course_code: string;
+  image_url: string | null;
+  modality: 'online' | 'in_person' | 'hybrid';
+  modules?: { title: string; order?: number }[];
+}
 
 export interface CourseItem {
   id: string;
@@ -18,6 +28,14 @@ export interface CourseItem {
   href: string;
   image: string;
 }
+
+const PLATFORM_URL = process.env.NEXT_PUBLIC_PLATFORM_URL || 'http://localhost:3000';
+
+const MODALITY_LABELS: Record<ApiCourse['modality'], string> = {
+  online: 'Modalidad Virtual',
+  in_person: 'Modalidad Presencial',
+  hybrid: 'Modalidad Híbrida',
+};
 
 const createCoursePlaceholder = (accent: string, bg: string) =>
   `data:image/svg+xml;utf8,${encodeURIComponent(
@@ -34,43 +52,68 @@ const createCoursePlaceholder = (accent: string, bg: string) =>
     </svg>`,
   )}`;
 
-const featuredCourses: CourseItem[] = [
-  {
-    id: 'gestion-publica',
-    title: 'Gestión Pública y Administrativa Modernizada',
-    description:
-      'Domina los sistemas administrativos del Estado, planeamiento estratégico y gestión por resultados con enfoque práctico.',
-    category: 'Gestión Pública',
-    duration: '120 hrs lectivas',
-    rating: '5.0',
-    href: '/cursos/gestion-publica',
-    image: createCoursePlaceholder('#34d399', '#0b3826'),
-  },
-  {
-    id: 'ofimatica-profesional',
-    title: 'Ofimática Profesional y Excel Empresarial',
-    description:
-      'Optimiza reportes, dashboards dinámicos y automatización de procesos administrativos con herramientas de productividad.',
-    category: 'Ofimática y Datos',
-    duration: '80 hrs lectivas',
-    rating: '5.0',
-    href: '/cursos/ofimatica-profesional',
-    image: createCoursePlaceholder('#6ee7b7', '#0e4431'),
-  },
-  {
-    id: 'seguridad-salud-trabajo',
-    title: 'Seguridad y Salud en el Trabajo (Ley N° 29783)',
-    description:
-      'Implementa planes de prevención, matrices IPERC y auditorías internas bajo la normativa nacional vigente.',
-    category: 'Seguridad y Salud',
-    duration: '90 hrs lectivas',
-    rating: '5.0',
-    href: '/cursos/seguridad-salud-trabajo',
-    image: createCoursePlaceholder('#34d399', '#093022'),
-  },
+const PLACEHOLDER_PALETTES = [
+  { accent: '#34d399', bg: '#0b3826' },
+  { accent: '#6ee7b7', bg: '#0e4431' },
+  { accent: '#34d399', bg: '#093022' },
 ];
 
+function mapApiCourseToItem(course: ApiCourse, index: number): CourseItem {
+  const palette = PLACEHOLDER_PALETTES[index % PLACEHOLDER_PALETTES.length];
+  const modulesCount = Array.isArray(course.modules) ? course.modules.length : 0;
+  const slug = (course.course_code || course.id).toLowerCase();
+
+  return {
+    id: course.id,
+    title: course.title,
+    description:
+      course.description?.trim() ||
+      'Programa especializado con enfoque práctico y certificación institucional verificable.',
+    category: MODALITY_LABELS[course.modality] || 'Especialización',
+    duration: modulesCount > 0 ? `${modulesCount} módulos` : 'Acceso inmediato',
+    rating: '5.0',
+    href: `/cursos/${slug}`,
+    image: course.image_url || createCoursePlaceholder(palette.accent, palette.bg),
+  };
+}
+
 export function FeaturedCourses() {
+  const [courses, setCourses] = useState<CourseItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadFeaturedCourses() {
+      try {
+        const res = await fetch(`${PLATFORM_URL}/api/public/courses`, {
+          cache: 'no-store',
+        });
+        const json = await res.json();
+
+        if (isMounted && res.ok && json.success && Array.isArray(json.data)) {
+          const topThree = json.data
+            .slice(0, 3)
+            .map((item: ApiCourse, idx: number) => mapApiCourseToItem(item, idx));
+          setCourses(topThree);
+        }
+      } catch (error) {
+        console.error('Error al cargar cursos destacados:', error);
+      } finally {
+        if (isMounted) setIsLoading(false);
+      }
+    }
+
+    loadFeaturedCourses();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  if (!isLoading && courses.length === 0) {
+    return null;
+  }
+
   return (
     <section className="relative overflow-hidden bg-linear-to-br from-[#072418] via-[#0e3f2b] to-[#092b1d] pt-18 pb-18 sm:pt-22 sm:pb-22 lg:pt-24 lg:pb-24">
       {/* Onda suave superior */}
@@ -89,98 +132,115 @@ export function FeaturedCourses() {
         </svg>
       </div>
 
-      {/* Luces ambientales sutiles en el fondo */}
+      {/* Luces ambientales sutiles */}
       <div className="pointer-events-none absolute inset-0 select-none overflow-hidden">
         <div className="absolute -top-32 -left-24 h-[420px] w-[420px] rounded-full bg-emerald-400/12 blur-[110px]" />
         <div className="absolute -bottom-32 -right-24 h-[420px] w-[420px] rounded-full bg-teal-300/12 blur-[110px]" />
       </div>
 
       <ContentWidth className="relative z-10">
-        {/* Título directo estilo referencia */}
         <div className="mb-10 sm:mb-12 text-center">
           <h2 className="text-2xl font-bold text-white sm:text-3xl lg:text-4xl">
             Nuestros Cursos Destacados
           </h2>
         </div>
 
-        {/* Grilla de Cards */}
+        {/* Grilla de 3 Cards */}
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-7">
-          {featuredCourses.map((course, index) => (
-            <motion.article
-              key={course.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.45, delay: index * 0.08 }}
-              className="group flex flex-col rounded-2xl bg-card p-4 shadow-[0_18px_40px_-15px_rgba(3,16,10,0.45)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_24px_48px_-14px_rgba(3,16,10,0.6)]"
-            >
-              {/* Imagen del curso */}
-              <Link
-                href={course.href}
-                className="relative block aspect-[16/10] w-full overflow-hidden rounded-xl bg-muted"
-              >
-                <Image
-                  src={course.image}
-                  alt={course.title}
-                  fill
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              </Link>
-
-              {/* Contenido */}
-              <div className="flex flex-1 flex-col pt-4 px-1">
-                <div>
-                  <span className="inline-block rounded-full bg-secondary px-3 py-1 text-xs font-medium text-primary">
-                    {course.category}
-                  </span>
-                </div>
-
-                <h3 className="mt-3 text-base sm:text-[17px] font-bold leading-snug text-foreground transition-colors group-hover:text-primary line-clamp-2">
-                  <Link href={course.href}>{course.title}</Link>
-                </h3>
-
-                <p className="mt-2 text-xs sm:text-[13px] leading-relaxed text-muted-foreground line-clamp-2">
-                  {course.description}
-                </p>
-
-                <div className="mt-4 flex items-center gap-4 text-xs text-muted-foreground">
-                  <span className="inline-flex items-center gap-1.5">
-                    <IconClock className="size-3.5 text-primary" stroke={1.75} />
-                    {course.duration}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <IconCertificate className="size-3.5 text-primary" stroke={1.75} />
-                    Certificación QR
-                  </span>
-                </div>
-
-                <div className="mt-5 flex items-center justify-between gap-2 border-t border-border/80 pt-4">
-                  <div
-                    className="flex items-center gap-1"
-                    aria-label={`Calificación ${course.rating} de 5 estrellas`}
-                  >
-                    <div className="flex items-center gap-0.5 text-amber-400">
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <IconStarFilled key={i} className="size-4" />
-                      ))}
-                    </div>
-                    <span className="ml-1 text-xs font-medium text-muted-foreground">
-                      ({course.rating})
-                    </span>
+          {isLoading
+            ? Array.from({ length: 3 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="flex flex-col rounded-2xl bg-card p-4 shadow-[0_18px_40px_-15px_rgba(3,16,10,0.45)]"
+                >
+                  <div className="aspect-[16/10] w-full animate-pulse rounded-xl bg-muted" />
+                  <div className="space-y-3 pt-4 px-1">
+                    <div className="h-6 w-28 animate-pulse rounded-full bg-muted" />
+                    <div className="h-5 w-4/5 animate-pulse rounded bg-muted" />
+                    <div className="h-4 w-full animate-pulse rounded bg-muted" />
+                    <div className="mt-4 h-9 w-full animate-pulse rounded-lg bg-muted" />
                   </div>
-
-                  <Button
-                    asChild
-                    variant="outline"
-                    size="sm"
-                    className="rounded-full border-border px-4 text-xs font-medium text-foreground transition-all duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground"
-                  >
-                    <Link href={course.href}>Ver más detalles</Link>
-                  </Button>
                 </div>
-              </div>
-            </motion.article>
-          ))}
+              ))
+            : courses.map((course, index) => (
+                <motion.article
+                  key={course.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.45, delay: index * 0.08 }}
+                  className="group flex flex-col rounded-2xl bg-card p-4 shadow-[0_18px_40px_-15px_rgba(3,16,10,0.45)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_24px_48px_-14px_rgba(3,16,10,0.6)]"
+                >
+                  {/* Imagen del curso */}
+                  <Link
+                    href={course.href}
+                    className="relative block aspect-[16/10] w-full overflow-hidden rounded-xl bg-muted"
+                  >
+                    <Image
+                      src={course.image}
+                      alt={course.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </Link>
+
+                  {/* Contenido */}
+                  <div className="flex flex-1 flex-col pt-4 px-1">
+                    <div>
+                      <span className="inline-block rounded-full bg-secondary px-3 py-1 text-xs font-medium text-primary">
+                        {course.category}
+                      </span>
+                    </div>
+
+                    <h3 className="mt-3 text-base sm:text-[17px] font-bold leading-snug text-foreground transition-colors group-hover:text-primary line-clamp-2">
+                      <Link href={course.href}>{course.title}</Link>
+                    </h3>
+
+                    <p className="mt-2 text-xs sm:text-[13px] leading-relaxed text-muted-foreground line-clamp-2">
+                      {course.description}
+                    </p>
+
+                    <div className="mt-4 flex items-center gap-4 text-xs text-muted-foreground">
+                      <span className="inline-flex items-center gap-1.5">
+                        <IconBook2 className="size-3.5 text-primary" stroke={1.75} />
+                        {course.duration}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <IconCertificate className="size-3.5 text-primary" stroke={1.75} />
+                        Certificación QR
+                      </span>
+                    </div>
+
+                    <div className="mt-auto pt-5">
+                      <div className="flex items-center justify-between gap-2 border-t border-border/80 pt-4">
+                        <div
+                          className="flex items-center gap-1"
+                          aria-label={`Calificación ${course.rating} de 5 estrellas`}
+                        >
+                          <div className="flex items-center gap-0.5 text-amber-400">
+                            {Array.from({ length: 5 }).map((_, i) => (
+                              <IconStarFilled key={i} className="size-4" />
+                            ))}
+                          </div>
+                          <span className="ml-1 text-xs font-medium text-muted-foreground">
+                            ({course.rating})
+                          </span>
+                        </div>
+
+                        <Button
+                          asChild
+                          variant="outline"
+                          size="sm"
+                          className="rounded-full border-border px-4 text-xs font-medium text-foreground transition-all duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground"
+                        >
+                          <Link href={course.href}>Ver más detalles</Link>
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </motion.article>
+              ))}
         </div>
 
         {/* Botón inferior hacia el catálogo completo */}
