@@ -15,6 +15,24 @@ function formatSpanishDate(dateStr?: string | null): string {
   }).format(new Date(dateStr));
 }
 
+function extractGrade(snapshot: unknown): string {
+  if (typeof snapshot === 'number') {
+    return `${snapshot} / 20`;
+  }
+
+  if (snapshot && typeof snapshot === 'object' && !Array.isArray(snapshot)) {
+    const record = snapshot as Record<string, unknown>;
+    const candidate =
+      record.final_grade ?? record.finalGrade ?? record.average ?? record.grade ?? record.nota;
+
+    if (typeof candidate === 'number' || typeof candidate === 'string') {
+      return `${candidate} / 20`;
+    }
+  }
+
+  return 'Aprobado';
+}
+
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
@@ -31,51 +49,33 @@ export async function GET(request: NextRequest) {
 
     const supabase = getSupabaseAdmin();
 
-    // 1. Buscar si el DNI/documento existe en profiles para obtener sus user_id
-    const { data: matchingProfiles } = await supabase
-      .from('profiles')
-      .select('id, first_names, paternal_surname, maternal_surname, document_number')
-      .ilike('document_number', rawQuery);
-
-    const profileIds = (matchingProfiles ?? []).map((p) => p.id);
-
-    // 2. Construir condiciones de búsqueda en certificate_requests
-    const orFilters = [`certificate_code.ilike.${rawQuery}`, `document_number.ilike.${rawQuery}`];
-
-    if (profileIds.length > 0) {
-      orFilters.push(`user_id.in.(${profileIds.join(',')})`);
-    }
-
     const { data, error } = await supabase
       .from('certificate_requests')
       .select(
         `
         id,
-        user_id,
-        certificate_code,
-        student_name,
+        first_names,
+        paternal_surname,
+        maternal_surname,
+        document_type,
         document_number,
-        program_type,
-        hours,
-        grade,
-        issued_at,
-        updated_at,
+        course_name,
+        course_hours,
+        grades_snapshot,
+        certificate_code,
         status,
+        approved_at,
+        updated_at,
+        created_at,
         courses (
           title
-        ),
-        profiles (
-          first_names,
-          paternal_surname,
-          maternal_surname,
-          document_number
         )
       `,
       )
       .neq('is_deleted', true)
       .in('status', ['approved', 'issued'])
-      .or(orFilters.join(','))
-      .order('issued_at', { ascending: false, nullsFirst: false })
+      .or(`certificate_code.ilike.${rawQuery},document_number.ilike.${rawQuery}`)
+      .order('approved_at', { ascending: false, nullsFirst: false })
       .limit(1)
       .maybeSingle();
 
@@ -96,24 +96,25 @@ export async function GET(request: NextRequest) {
     }
 
     const courseRelation = Array.isArray(data.courses) ? data.courses[0] : data.courses;
-    const profileRelation = Array.isArray(data.profiles) ? data.profiles[0] : data.profiles;
 
-    const fullNameFromProfile = profileRelation
-      ? `${profileRelation.first_names || ''} ${profileRelation.paternal_surname || ''} ${profileRelation.maternal_surname || ''}`.trim()
-      : '';
+    const fullName = [data.first_names, data.paternal_surname, data.maternal_surname]
+      .filter(Boolean)
+      .join(' ')
+      .trim()
+      .toUpperCase();
 
     return jsonWithCors({
       success: true,
       found: true,
       data: {
         code: data.certificate_code,
-        studentName: (data.student_name || fullNameFromProfile || 'PARTICIPANTE').toUpperCase(),
-        dni: data.document_number || profileRelation?.document_number || rawQuery,
-        programTitle: courseRelation?.title || 'Programa de Especialización',
-        programType: data.program_type || 'Certificado de Especialización',
-        hours: data.hours ? `${data.hours} horas lectivas` : '120 horas lectivas',
-        issueDate: formatSpanishDate(data.issued_at || data.updated_at),
-        grade: data.grade ? `${data.grade} / 20` : 'Aprobado',
+        studentName: fullName || 'PARTICIPANTE',
+        dni: data.document_number || rawQuery,
+        programTitle: data.course_name || courseRelation?.title || 'Programa de Especialización',
+        programType: 'Certificado de Especialización',
+        hours: data.course_hours ? `${data.course_hours} horas lectivas` : '120 horas lectivas',
+        issueDate: formatSpanishDate(data.approved_at || data.updated_at || data.created_at),
+        grade: extractGrade(data.grades_snapshot),
         status: 'Válido y Verificado' as const,
       },
     });
