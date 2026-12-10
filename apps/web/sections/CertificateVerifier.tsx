@@ -36,31 +36,7 @@ interface VerifiedCertificate {
   status: 'Válido y Verificado';
 }
 
-// Data de prueba para validar el flujo (reemplazar luego por consulta a Supabase)
-const MOCK_CERTIFICATES: VerifiedCertificate[] = [
-  {
-    code: 'ICIPRO-2026-00142',
-    studentName: 'CARLOS ALBERTO MENDOZA QUISPE',
-    dni: '72849103',
-    programTitle: 'Gestión Pública y Administrativa Modernizada',
-    programType: 'Diplomado de Especialización',
-    hours: '120 horas lectivas',
-    issueDate: '18 de noviembre de 2026',
-    grade: '19 / 20',
-    status: 'Válido y Verificado',
-  },
-  {
-    code: 'ICIPRO-2026-00289',
-    studentName: 'MARÍA FERNANDA TORRES HUAMÁN',
-    dni: '46918234',
-    programTitle: 'Seguridad y Salud en el Trabajo (Ley N° 29783)',
-    programType: 'Curso de Especialización',
-    hours: '90 horas lectivas',
-    issueDate: '02 de diciembre de 2026',
-    grade: '18 / 20',
-    status: 'Válido y Verificado',
-  },
-];
+const PLATFORM_URL = process.env.NEXT_PUBLIC_PLATFORM_URL;
 
 const steps = [
   {
@@ -97,7 +73,7 @@ export function CertificateVerifier() {
   const [result, setResult] = useState<VerifiedCertificate | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
 
-  const performSearch = useCallback((rawValue: string) => {
+  const performSearch = useCallback(async (rawValue: string) => {
     const cleanValue = rawValue.trim().toUpperCase();
     if (!cleanValue) return;
 
@@ -105,18 +81,24 @@ export function CertificateVerifier() {
     setResult(null);
     setSearchedTerm(cleanValue);
 
-    setTimeout(() => {
-      const match = MOCK_CERTIFICATES.find(
-        (cert) => cert.code.toUpperCase() === cleanValue || cert.dni === cleanValue,
+    try {
+      const response = await fetch(
+        `${PLATFORM_URL}/api/public/certificates/verify?q=${encodeURIComponent(cleanValue)}`,
+        { cache: 'no-store' },
       );
 
-      if (match) {
-        setResult(match);
+      const payload = await response.json();
+
+      if (response.ok && payload.success && payload.found && payload.data) {
+        setResult(payload.data);
         setStatus('found');
       } else {
         setStatus('not_found');
       }
-    }, 550);
+    } catch (error) {
+      console.error('Error al verificar certificado:', error);
+      setStatus('not_found');
+    }
   }, []);
 
   useEffect(() => {
