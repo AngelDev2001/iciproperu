@@ -372,10 +372,13 @@ export function Header() {
                 {/* Botones inferiores con margen correcto */}
                 <div className="border-t border-border bg-muted/30 p-5 flex flex-col gap-2.5">
                   <Button asChild variant="outline" className="w-full rounded-full gap-2">
-                    <Link href="/aula-virtual" onClick={() => setMobileMenuOpen(false)}>
+                    <a
+                      href="https://platform.iciproperu.com/"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
                       <IconSchool className="size-4 text-primary" stroke={1.75} />
                       Ingresar al Aula Virtual
-                    </Link>
+                    </a>
                   </Button>
                   <Button asChild className="w-full rounded-full">
                     <Link href="/contacto" onClick={() => setMobileMenuOpen(false)}>
