@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  IconAlertCircle,
   IconAward,
   IconCalendar,
   IconCertificate,
@@ -36,7 +37,9 @@ interface VerifiedCertificate {
   status: 'Válido y Verificado';
 }
 
-const PLATFORM_URL = process.env.NEXT_PUBLIC_PLATFORM_URL;
+const PLATFORM_URL = (
+  process.env.NEXT_PUBLIC_PLATFORM_URL || 'https://platform.iciproperu.com'
+).replace(/\/$/, '');
 
 const steps = [
   {
@@ -64,12 +67,15 @@ const steps = [
 
 export function CertificateVerifier() {
   const searchParams = useSearchParams();
-  const initialQuery = searchParams.get('codigo') || '';
+  const initialQuery = searchParams.get('codigo') || searchParams.get('q') || '';
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [query, setQuery] = useState(initialQuery);
   const [searchedTerm, setSearchedTerm] = useState('');
-  const [status, setStatus] = useState<'idle' | 'loading' | 'found' | 'not_found'>('idle');
+  const [status, setStatus] = useState<'idle' | 'loading' | 'found' | 'not_found' | 'error'>(
+    'idle',
+  );
+  const [errorMessage, setErrorMessage] = useState('');
   const [result, setResult] = useState<VerifiedCertificate | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
 
@@ -79,17 +85,27 @@ export function CertificateVerifier() {
 
     setStatus('loading');
     setResult(null);
+    setErrorMessage('');
     setSearchedTerm(cleanValue);
 
     try {
       const response = await fetch(
         `${PLATFORM_URL}/api/public/certificates/verify?q=${encodeURIComponent(cleanValue)}`,
-        { cache: 'no-store' },
+        {
+          method: 'GET',
+          cache: 'no-store',
+        },
       );
 
       const payload = await response.json();
 
-      if (response.ok && payload.success && payload.found && payload.data) {
+      if (!response.ok || !payload.success) {
+        setErrorMessage(payload.error || 'No se pudo completar la consulta en este momento.');
+        setStatus('error');
+        return;
+      }
+
+      if (payload.found && payload.data) {
         setResult(payload.data);
         setStatus('found');
       } else {
@@ -97,7 +113,8 @@ export function CertificateVerifier() {
       }
     } catch (error) {
       console.error('Error al verificar certificado:', error);
-      setStatus('not_found');
+      setErrorMessage('Error de conexión con el servidor de verificación.');
+      setStatus('error');
     }
   }, []);
 
@@ -113,11 +130,6 @@ export function CertificateVerifier() {
     performSearch(query);
   };
 
-  const handleExampleClick = (sampleCode: string) => {
-    setQuery(sampleCode);
-    performSearch(sampleCode);
-  };
-
   const handleCopyCode = (code: string) => {
     navigator.clipboard.writeText(code);
     setCopiedCode(true);
@@ -128,6 +140,7 @@ export function CertificateVerifier() {
     setQuery('');
     setSearchedTerm('');
     setResult(null);
+    setErrorMessage('');
     setStatus('idle');
     inputRef.current?.focus();
   };
@@ -148,15 +161,8 @@ export function CertificateVerifier() {
                 Consulta de Registro Académico
               </h2>
               <p className="mt-1.5 text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                Ingresa el código de registro del certificado (ej.{' '}
-                <button
-                  type="button"
-                  onClick={() => handleExampleClick('ICIPRO-2026-00142')}
-                  className="font-semibold text-primary underline-offset-4 hover:underline cursor-pointer"
-                >
-                  ICIPRO-2026-00142
-                </button>
-                ) o el número de DNI del participante.
+                Ingresa el código único de registro del certificado o el número de DNI del
+                participante.
               </p>
             </div>
 
@@ -174,7 +180,7 @@ export function CertificateVerifier() {
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Ej. ICIPRO-2026-00142 o 72849103"
+                  placeholder="Ingresa código de certificado o DNI"
                   aria-label="Código de certificado o DNI"
                   required
                   className="h-12 sm:h-13 w-full rounded-xl border border-input bg-background pl-12 pr-4 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none"
@@ -199,25 +205,6 @@ export function CertificateVerifier() {
                 )}
               </button>
             </form>
-
-            {/* Códigos de demostración rápidos */}
-            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              <span>Pruebas rápidas:</span>
-              <button
-                type="button"
-                onClick={() => handleExampleClick('ICIPRO-2026-00142')}
-                className="rounded-full bg-secondary px-3 py-1 font-medium text-primary hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer"
-              >
-                ICIPRO-2026-00142
-              </button>
-              <button
-                type="button"
-                onClick={() => handleExampleClick('46918234')}
-                className="rounded-full bg-secondary px-3 py-1 font-medium text-primary hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer"
-              >
-                DNI: 46918234
-              </button>
-            </div>
           </motion.div>
 
           {/* Resultado de la verificación */}
@@ -276,7 +263,6 @@ export function CertificateVerifier() {
                     </div>
                   </div>
 
-                  {/* Identificador sobrio de registro (sin píldora genérica) */}
                   <div className="flex items-center gap-3 border-t border-emerald-400/20 pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5">
                     <div className="text-left sm:text-right">
                       <span className="block text-[10px] font-medium uppercase text-emerald-300/80">
@@ -421,11 +407,9 @@ export function CertificateVerifier() {
                     </div>
 
                     <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-sm sm:text-base font-bold text-foreground">
-                          Sin resultados para <span className="text-primary">«{searchedTerm}»</span>
-                        </h3>
-                      </div>
+                      <h3 className="text-sm sm:text-base font-bold text-foreground">
+                        Sin resultados para <span className="text-primary">«{searchedTerm}»</span>
+                      </h3>
 
                       <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
                         No figura ningún certificado asociado a ese código o número de DNI. Revisa
@@ -448,6 +432,42 @@ export function CertificateVerifier() {
                   >
                     <IconRotateClockwise className="size-4 text-primary" stroke={1.8} />
                     <span>Nueva consulta</span>
+                  </button>
+                </div>
+              </motion.div>
+            )}
+
+            {status === 'error' && (
+              <motion.div
+                key="error"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.3 }}
+                className="no-print mt-8 rounded-2xl border border-border/90 bg-card p-6 sm:p-7 shadow-[0_12px_30px_-14px_rgba(6,28,19,0.08)]"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                  <div className="flex items-start gap-4">
+                    <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
+                      <IconAlertCircle className="size-5.5" stroke={1.75} />
+                    </div>
+                    <div className="space-y-1">
+                      <h3 className="text-sm sm:text-base font-bold text-foreground">
+                        No se pudo realizar la consulta
+                      </h3>
+                      <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                        {errorMessage}
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => performSearch(searchedTerm)}
+                    className="inline-flex h-10 shrink-0 items-center justify-center gap-2 self-start sm:self-center rounded-full border border-border bg-background px-4 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:bg-secondary/60 cursor-pointer"
+                  >
+                    <IconRotateClockwise className="size-4 text-primary" stroke={1.8} />
+                    <span>Reintentar</span>
                   </button>
                 </div>
               </motion.div>

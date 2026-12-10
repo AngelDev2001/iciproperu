@@ -51,7 +51,7 @@ export async function GET(request: NextRequest) {
         )
       `,
       )
-      .eq('is_deleted', false)
+      .neq('is_deleted', true)
       .eq('status', 'approved')
       .or(`certificate_code.ilike.${rawQuery},document_number.eq.${rawQuery}`)
       .order('issued_at', { ascending: false })
