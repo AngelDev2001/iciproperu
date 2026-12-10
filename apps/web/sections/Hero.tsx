@@ -8,52 +8,73 @@ import { motion } from 'framer-motion';
 import {
   IconArrowRight,
   IconBriefcase,
-  IconBuildingBank,
   IconCertificate,
   IconCircleCheckFilled,
-  IconCpu,
   IconDeviceLaptop,
+  IconFingerprint,
+  IconHeartHandshake,
+  IconLanguage,
+  IconPackage,
+  IconScale,
   IconShieldCheck,
-  IconSparkles,
+  IconStethoscope,
 } from '@tabler/icons-react';
 import { ContentWidth } from '@/components/ContentWidth';
 
 const academicAreas = [
   {
-    title: 'Estrategia de Negocios',
+    title: 'Criminalísticos, Auditorías, Peritos, Peritajes e Investigación Criminal',
     coursesCount: '12 Programas',
-    href: '/cursos?area=negocios',
-    icon: IconBriefcase,
+    href: '/cursos?area=criminalistica',
+    icon: IconFingerprint,
   },
   {
-    title: 'Liderazgo Tecnológico',
-    coursesCount: '10 Programas',
-    href: '/cursos?area=tecnologia',
-    icon: IconCpu,
+    title: 'Informáticos, Computación, Ofimática y Tecnologías',
+    coursesCount: '14 Programas',
+    href: '/cursos?area=informatica-tecnologia',
+    icon: IconDeviceLaptop,
   },
   {
-    title: 'Innovación Digital',
-    coursesCount: '8 Programas',
-    href: '/cursos?area=innovacion',
-    icon: IconSparkles,
-  },
-  {
-    title: 'Gestión Pública',
-    coursesCount: '15 Programas',
-    href: '/cursos?area=gestion-publica',
-    icon: IconBuildingBank,
-  },
-  {
-    title: 'Seguridad y Salud',
-    coursesCount: '9 Programas',
-    href: '/cursos?area=sst',
+    title: 'Seguridad, Inteligencia, Planes, Gerencia, Jefatura y Supervisión',
+    coursesCount: '11 Programas',
+    href: '/cursos?area=seguridad-gerencia',
     icon: IconShieldCheck,
   },
   {
-    title: 'Ofimática y Datos',
-    coursesCount: '11 Programas',
-    href: '/cursos?area=ofimatica',
-    icon: IconDeviceLaptop,
+    title: 'Psicológicos y Violencia Familiar',
+    coursesCount: '9 Programas',
+    href: '/cursos?area=psicologia-familia',
+    icon: IconHeartHandshake,
+  },
+  {
+    title: 'Jurídico',
+    coursesCount: '15 Programas',
+    href: '/cursos?area=juridico',
+    icon: IconScale,
+  },
+  {
+    title: 'Administración',
+    coursesCount: '13 Programas',
+    href: '/cursos?area=administracion',
+    icon: IconBriefcase,
+  },
+  {
+    title: 'Idiomas',
+    coursesCount: '6 Programas',
+    href: '/cursos?area=idiomas',
+    icon: IconLanguage,
+  },
+  {
+    title: 'Bioseguridad, Salud Pública y Familia',
+    coursesCount: '10 Programas',
+    href: '/cursos?area=bioseguridad-salud',
+    icon: IconStethoscope,
+  },
+  {
+    title: 'Operaciones Logísticas',
+    coursesCount: '8 Programas',
+    href: '/cursos?area=operaciones-logisticas',
+    icon: IconPackage,
   },
 ];
 
@@ -68,17 +89,22 @@ function AreaCard({ area }: { area: (typeof academicAreas)[number] }) {
   return (
     <Link
       href={area.href}
-      className="group flex h-full flex-col items-center justify-center rounded-2xl border border-border/80 bg-card px-4 py-5 sm:py-6 text-center shadow-[0_10px_28px_-10px_rgba(6,28,19,0.14)] transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/30 hover:shadow-[0_16px_34px_-10px_rgba(6,28,19,0.22)]"
+      title={area.title}
+      className="group flex h-full min-h-[168px] sm:min-h-[180px] flex-col items-center justify-between rounded-2xl border border-border/80 bg-card px-3.5 py-4.5 sm:px-4 sm:py-5 text-center shadow-[0_10px_28px_-10px_rgba(6,28,19,0.14)] transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/30 hover:shadow-[0_16px_34px_-10px_rgba(6,28,19,0.22)]"
     >
-      <div className="mb-3 flex size-12 sm:size-13 items-center justify-center rounded-2xl bg-secondary text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-primary-foreground">
-        <Icon className="size-6" stroke={1.6} />
+      <div className="flex flex-col items-center">
+        <div className="mb-3 flex size-11 sm:size-12 shrink-0 items-center justify-center rounded-2xl bg-secondary text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-primary-foreground">
+          <Icon className="size-5.5 sm:size-6" stroke={1.6} />
+        </div>
+
+        <h2 className="text-xs sm:text-[13px] font-semibold leading-snug text-foreground transition-colors group-hover:text-primary line-clamp-3">
+          {area.title}
+        </h2>
       </div>
 
-      <h2 className="text-[13px] sm:text-sm font-semibold leading-snug text-foreground group-hover:text-primary transition-colors">
-        {area.title}
-      </h2>
-
-      <span className="mt-1 text-xs font-normal text-muted-foreground">{area.coursesCount}</span>
+      <span className="mt-2.5 text-[11px] sm:text-xs font-normal text-muted-foreground">
+        {area.coursesCount}
+      </span>
     </Link>
   );
 }
@@ -272,7 +298,7 @@ export function Hero() {
       <div className="relative z-20 -mt-20 sm:-mt-24 lg:-mt-32">
         <div className="mx-auto max-w-6xl overflow-hidden px-4 lg:px-0 py-3">
           <motion.div
-            className="flex [--step:182px] sm:[--step:212px] lg:[--step:195.2px]"
+            className="flex [--step:206px] sm:[--step:232px] lg:[--step:234.4px]"
             animate={{ x: `calc(-${activeIndex} * var(--step))` }}
             transition={isResetting ? { duration: 0 } : { duration: 0.55, ease: [0.25, 1, 0.5, 1] }}
             onAnimationComplete={handleCarouselComplete}
@@ -280,7 +306,7 @@ export function Hero() {
             {loopedAreas.map((area, idx) => (
               <div
                 key={`${area.title}-${idx}`}
-                className="w-[168px] sm:w-[196px] lg:w-[175.2px] shrink-0 mr-3.5 sm:mr-4 lg:mr-5"
+                className="w-[192px] sm:w-[216px] lg:w-[214.4px] shrink-0 mr-3.5 sm:mr-4 lg:mr-5"
               >
                 <AreaCard area={area} />
               </div>

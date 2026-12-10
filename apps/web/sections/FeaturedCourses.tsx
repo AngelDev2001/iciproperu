@@ -29,7 +29,7 @@ export interface CourseItem {
   image: string;
 }
 
-const PLATFORM_URL = process.env.NEXT_PUBLIC_PLATFORM_URL || 'http://localhost:3000';
+const PLATFORM_URL = process.env.NEXT_PUBLIC_PLATFORM_URL;
 
 const MODALITY_LABELS: Record<ApiCourse['modality'], string> = {
   online: 'Modalidad Virtual',
