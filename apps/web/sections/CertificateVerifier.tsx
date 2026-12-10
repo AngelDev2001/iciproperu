@@ -2,17 +2,20 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   IconAward,
   IconCalendar,
   IconCertificate,
+  IconCheck,
   IconCircleCheckFilled,
   IconClock,
-  IconFileDownload,
+  IconCopy,
   IconFileSearch,
   IconId,
   IconLoader2,
+  IconPrinter,
   IconQrcode,
   IconRotateClockwise,
   IconSearch,
@@ -92,6 +95,7 @@ export function CertificateVerifier() {
   const [searchedTerm, setSearchedTerm] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'found' | 'not_found'>('idle');
   const [result, setResult] = useState<VerifiedCertificate | null>(null);
+  const [copiedCode, setCopiedCode] = useState(false);
 
   const performSearch = useCallback((rawValue: string) => {
     const cleanValue = rawValue.trim().toUpperCase();
@@ -132,6 +136,12 @@ export function CertificateVerifier() {
     performSearch(sampleCode);
   };
 
+  const handleCopyCode = (code: string) => {
+    navigator.clipboard.writeText(code);
+    setCopiedCode(true);
+    setTimeout(() => setCopiedCode(false), 2000);
+  };
+
   const handleReset = () => {
     setQuery('');
     setSearchedTerm('');
@@ -149,7 +159,7 @@ export function CertificateVerifier() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45 }}
-            className="rounded-2xl border border-border/90 bg-card p-6 sm:p-8 lg:p-10 shadow-[0_14px_36px_-14px_rgba(6,28,19,0.1)]"
+            className="no-print rounded-2xl border border-border/90 bg-card p-6 sm:p-8 lg:p-10 shadow-[0_14px_36px_-14px_rgba(6,28,19,0.1)]"
           >
             <div className="max-w-xl">
               <h2 className="text-xl sm:text-2xl font-bold text-foreground">
@@ -232,6 +242,7 @@ export function CertificateVerifier() {
           <AnimatePresence mode="wait">
             {status === 'found' && result && (
               <motion.div
+                id="printable-certificate"
                 key="found"
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -239,6 +250,34 @@ export function CertificateVerifier() {
                 transition={{ duration: 0.4 }}
                 className="mt-8 overflow-hidden rounded-2xl border border-primary/25 bg-card shadow-[0_18px_40px_-15px_rgba(6,28,19,0.14)]"
               >
+                {/* Membrete institucional exclusivo al imprimir */}
+                <div className="hidden print:flex items-center justify-between border-b border-gray-200 px-8 py-6">
+                  <div className="flex items-center gap-3.5">
+                    <Image
+                      src="/logo-iciproperu.png"
+                      alt="ICIPRO PERÚ"
+                      width={56}
+                      height={56}
+                      className="object-contain"
+                    />
+                    <div>
+                      <p className="text-base font-bold text-gray-900">ICIPRO PERÚ</p>
+                      <p className="text-xs text-gray-600">
+                        Instituto de Capacitación Integral Profesional – Santa Rosa de Lima
+                      </p>
+                      <p className="text-[11px] text-gray-500">RUC: 20610542124</p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-[11px] font-semibold uppercase text-gray-500">
+                      Constancia de Verificación
+                    </p>
+                    <p className="mt-0.5 text-sm font-bold text-gray-900 tabular-nums">
+                      {result.code}
+                    </p>
+                  </div>
+                </div>
+
                 {/* Cabecera de verificación exitosa */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-[#072418] via-[#0e3f2b] to-[#092b1d] px-6 py-5 sm:px-8 text-white">
                   <div className="flex items-center gap-3">
@@ -255,9 +294,31 @@ export function CertificateVerifier() {
                     </div>
                   </div>
 
-                  <span className="inline-flex w-fit items-center rounded-full border border-emerald-400/30 bg-emerald-400/15 px-3.5 py-1 text-xs font-semibold text-emerald-200">
-                    Código: {result.code}
-                  </span>
+                  {/* Identificador sobrio de registro (sin píldora genérica) */}
+                  <div className="flex items-center gap-3 border-t border-emerald-400/20 pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5">
+                    <div className="text-left sm:text-right">
+                      <span className="block text-[10px] font-medium uppercase text-emerald-300/80">
+                        Registro N°
+                      </span>
+                      <span className="text-sm font-bold text-white tabular-nums">
+                        {result.code}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleCopyCode(result.code)}
+                      title="Copiar código de registro"
+                      aria-label="Copiar código de registro"
+                      className="no-print flex size-8 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-emerald-100 transition-colors hover:bg-white/20 hover:text-white cursor-pointer"
+                    >
+                      {copiedCode ? (
+                        <IconCheck className="size-4 text-emerald-300" stroke={2.2} />
+                      ) : (
+                        <IconCopy className="size-4" stroke={1.75} />
+                      )}
+                    </button>
+                  </div>
                 </div>
 
                 {/* Cuerpo con datos oficiales */}
@@ -344,11 +405,19 @@ export function CertificateVerifier() {
                     <button
                       type="button"
                       onClick={() => window.print()}
-                      className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-border bg-background px-5 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground cursor-pointer"
+                      className="no-print inline-flex h-10 items-center justify-center gap-2 rounded-full border border-border bg-background px-5 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground cursor-pointer"
                     >
-                      <IconFileDownload className="size-4" stroke={1.8} />
+                      <IconPrinter className="size-4" stroke={1.8} />
                       <span>Imprimir constancia</span>
                     </button>
+                  </div>
+
+                  {/* Nota de validez exclusiva al imprimir */}
+                  <div className="hidden print:block mt-8 border-t border-gray-200 pt-4 text-[11px] text-gray-500 leading-relaxed">
+                    Constancia generada electrónicamente desde el portal oficial de verificación de{' '}
+                    <strong className="text-gray-800">ICIPRO PERÚ</strong> (iciproperu.com).
+                    Cualquier consulta adicional puede realizarse al correo{' '}
+                    <strong className="text-gray-800">administracion@iciproperu.com</strong>.
                   </div>
                 </div>
               </motion.div>
@@ -361,7 +430,7 @@ export function CertificateVerifier() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.3 }}
-                className="mt-8 rounded-2xl border border-border/90 bg-card p-6 sm:p-7 shadow-[0_12px_30px_-14px_rgba(6,28,19,0.08)]"
+                className="no-print mt-8 rounded-2xl border border-border/90 bg-card p-6 sm:p-7 shadow-[0_12px_30px_-14px_rgba(6,28,19,0.08)]"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
                   <div className="flex items-start gap-4">
@@ -404,7 +473,7 @@ export function CertificateVerifier() {
           </AnimatePresence>
 
           {/* Guía de 3 pasos */}
-          <div className="mt-14 sm:mt-16">
+          <div className="no-print mt-14 sm:mt-16">
             <h3 className="text-center text-lg sm:text-xl font-bold text-foreground mb-7">
               ¿Cómo validar un certificado?
             </h3>
