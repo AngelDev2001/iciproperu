@@ -47,11 +47,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { UserProfileRecord } from '@/components/users/user-form';
-import { getRoleLabel } from '@/helpers/userHelpers';
-import { getStatusBadgeInfo } from '@/components/users/user-card';
-
-class UserProfileRecord {}
+import { type UserProfileRecord } from '@/components/users/user-form';
+import { getRoleLabel, getStatusBadgeInfo } from '@/components/users/user-card';
 
 export function RecentUsersTable({ users }: { users: UserProfileRecord[] }) {
   const [globalFilter, setGlobalFilter] = React.useState('');
