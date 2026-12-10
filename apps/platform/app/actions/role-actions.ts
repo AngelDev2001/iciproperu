@@ -22,9 +22,12 @@ function formatActionError(error: unknown, fallback: string): string {
   if (error instanceof Error) {
     return error.message;
   }
+  if (typeof error === 'object' && error !== null && 'message' in error) {
+    const pgError = error as { message: string; details?: string; code?: string };
+    return pgError.details ? `${pgError.message} (${pgError.details})` : pgError.message;
+  }
   return fallback;
 }
-
 export async function getRoles() {
   const supabase = await createClient();
 

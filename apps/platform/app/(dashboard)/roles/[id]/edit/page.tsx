@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { getRoleById } from '@/app/actions/role-actions';
+import { EditRoleClient } from '@/app/(dashboard)/roles/[id]/edit/edit-role-client';
 
 interface EditRolePageProps {
   params: Promise<{ id: string }>;
