@@ -102,13 +102,13 @@ export function Header() {
             </div>
 
             <div className="flex items-center">
-              <Link
-                href="/aula-virtual"
+              <a
+                href="https://platform.iciproperu.com/"
                 className="inline-flex items-center gap-1.5 font-medium text-white hover:text-emerald-200 transition-colors"
               >
                 <IconSchool className="size-4 shrink-0 text-emerald-300" stroke={1.8} />
                 <span>Aula Virtual</span>
-              </Link>
+              </a>
             </div>
           </div>
         </ContentWidth>

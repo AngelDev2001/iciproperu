@@ -2,7 +2,6 @@
 
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import {
@@ -17,6 +16,7 @@ import {
 } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { ContentWidth } from '@/components/ContentWidth';
+import { CourseCover } from '@/components/CourseCover';
 import { _Hero } from '@/sections/_Hero';
 
 interface ApiCourse {
@@ -38,10 +38,12 @@ export interface CourseItem {
   duration: string;
   rating: string;
   href: string;
-  image: string;
+  imageUrl: string | null;
 }
 
-const PLATFORM_URL = process.env.NEXT_PUBLIC_PLATFORM_URL;
+const PLATFORM_URL = (
+  process.env.NEXT_PUBLIC_PLATFORM_URL || 'https://platform.iciproperu.com'
+).replace(/\/$/, '');
 const ITEMS_PER_PAGE = 9;
 
 const MODALITY_LABELS: Record<ApiCourse['modality'], string> = {
@@ -50,29 +52,7 @@ const MODALITY_LABELS: Record<ApiCourse['modality'], string> = {
   hybrid: 'Modalidad Híbrida',
 };
 
-const createCoursePlaceholder = (accent: string, bg: string) =>
-  `data:image/svg+xml;utf8,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
-      <rect width="800" height="500" fill="${bg}"/>
-      <circle cx="660" cy="110" r="180" fill="${accent}" fill-opacity="0.16"/>
-      <circle cx="150" cy="420" r="160" fill="${accent}" fill-opacity="0.12"/>
-      <rect x="260" y="135" width="280" height="190" rx="18" fill="#ffffff" fill-opacity="0.1" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2"/>
-      <rect x="292" y="170" width="130" height="14" rx="7" fill="${accent}" fill-opacity="0.85"/>
-      <rect x="292" y="200" width="216" height="10" rx="5" fill="#ffffff" fill-opacity="0.45"/>
-      <rect x="292" y="222" width="180" height="10" rx="5" fill="#ffffff" fill-opacity="0.3"/>
-      <rect x="292" y="264" width="96" height="28" rx="14" fill="${accent}"/>
-      <text x="400" y="382" text-anchor="middle" fill="#ffffff" fill-opacity="0.7" font-family="system-ui, sans-serif" font-size="18" font-weight="600">ICIPRO PERÚ</text>
-    </svg>`,
-  )}`;
-
-const PLACEHOLDER_PALETTES = [
-  { accent: '#34d399', bg: '#0b3826' },
-  { accent: '#6ee7b7', bg: '#0e4431' },
-  { accent: '#34d399', bg: '#093022' },
-];
-
-function mapApiCourseToItem(course: ApiCourse, index: number): CourseItem {
-  const palette = PLACEHOLDER_PALETTES[index % PLACEHOLDER_PALETTES.length];
+function mapApiCourseToItem(course: ApiCourse): CourseItem {
   const modulesCount = Array.isArray(course.modules) ? course.modules.length : 0;
   const slug = (course.course_code || course.id).toLowerCase();
 
@@ -87,7 +67,7 @@ function mapApiCourseToItem(course: ApiCourse, index: number): CourseItem {
     duration: modulesCount > 0 ? `${modulesCount} módulos` : 'Acceso inmediato',
     rating: '5.0',
     href: `/cursos/${slug}`,
-    image: course.image_url || createCoursePlaceholder(palette.accent, palette.bg),
+    imageUrl: course.image_url,
   };
 }
 
@@ -128,9 +108,7 @@ function CoursesCatalog() {
         const json = await res.json();
 
         if (isMounted && res.ok && json.success && Array.isArray(json.data)) {
-          const mapped = json.data.map((item: ApiCourse, idx: number) =>
-            mapApiCourseToItem(item, idx),
-          );
+          const mapped = json.data.map((item: ApiCourse) => mapApiCourseToItem(item));
           setCourses(mapped);
         }
       } catch (error) {
@@ -294,17 +272,15 @@ function CoursesCatalog() {
               transition={{ duration: 0.4, delay: Math.min(index * 0.05, 0.3) }}
               className="group flex flex-col rounded-2xl border border-border/80 bg-card p-4 shadow-[0_12px_32px_-14px_rgba(6,28,19,0.1)] transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/30 hover:shadow-[0_20px_40px_-14px_rgba(6,28,19,0.18)]"
             >
-              {/* Imagen del curso */}
-              <Link
-                href={course.href}
-                className="relative block aspect-[16/10] w-full overflow-hidden rounded-xl bg-muted"
-              >
-                <Image
-                  src={course.image}
-                  alt={course.title}
-                  fill
+              {/* Portada del curso */}
+              <Link href={course.href} className="block overflow-hidden rounded-xl">
+                <CourseCover
+                  imageUrl={course.imageUrl}
+                  title={course.title}
+                  compact
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  className="rounded-xl"
+                  imageClassName="transition-transform duration-500 group-hover:scale-105"
                 />
               </Link>
 
