@@ -11,9 +11,10 @@ import { UserForm, UserProfileRecord } from '@/components/users/user-form';
 interface EditUserClientProps {
   userId: string;
   initialData: UserProfileRecord;
+  roles?: { slug: string; name: string }[];
 }
 
-export function EditUserClient({ userId, initialData }: EditUserClientProps) {
+export function EditUserClient({ userId, initialData, roles }: EditUserClientProps) {
   const router = useRouter();
   const [isPending, startTransition] = React.useTransition();
 
@@ -41,6 +42,7 @@ export function EditUserClient({ userId, initialData }: EditUserClientProps) {
       initialData={initialData}
       onSubmit={handleUpdateUser}
       isPending={isPending}
+      roles={roles}
     />
   );
 }

@@ -58,7 +58,10 @@ import {
 } from '@tanstack/react-table';
 import { toast } from 'sonner';
 
+import { useUser } from '@/components/providers/user-provider';
+import { PermissionGate } from '@/components/shared/permission-gate';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { hasUserPermission } from '@/lib/permissions';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -168,6 +171,10 @@ interface CoursesCatalogProps {
 }
 
 export function CoursesCatalog({ initialData }: CoursesCatalogProps) {
+  const { user: currentUser } = useUser();
+  const canEdit = hasUserPermission(currentUser, 'courses', 'edit');
+  const canDelete = hasUserPermission(currentUser, 'courses', 'delete');
+
   const [viewMode, setViewMode] = React.useState<'table' | 'cards'>('table');
   const [data, setData] = React.useState<CourseWithStatus[]>(() => initialData);
   const [globalFilter, setGlobalFilter] = React.useState('');
@@ -186,32 +193,38 @@ export function CoursesCatalog({ initialData }: CoursesCatalogProps) {
     setData(initialData);
   }, [initialData]);
 
-  const handleToggleStatus = React.useCallback(async (course: CourseWithStatus) => {
-    if (!course.id) return;
-    const currentStatus = (course.status ?? 'active').toLowerCase();
-    const nextStatus = currentStatus === 'active' ? 'inactive' : 'active';
+  const handleToggleStatus = React.useCallback(
+    async (course: CourseWithStatus) => {
+      if (!course.id || !canEdit) return;
+      const currentStatus = (course.status ?? 'active').toLowerCase();
+      const nextStatus = currentStatus === 'active' ? 'inactive' : 'active';
 
-    const { error } = await setStatusCourse(course.id, nextStatus);
-    if (!error) {
-      setData((prev) =>
-        prev.map((item) => (item.id === course.id ? { ...item, status: nextStatus } : item)),
-      );
-      toast.success(`Curso marcado como ${nextStatus === 'active' ? 'activo' : 'inactivo'}`);
-    } else {
-      toast.error('No se pudo actualizar el estado');
-    }
-  }, []);
+      const { error } = await setStatusCourse(course.id, nextStatus);
+      if (!error) {
+        setData((prev) =>
+          prev.map((item) => (item.id === course.id ? { ...item, status: nextStatus } : item)),
+        );
+        toast.success(`Curso marcado como ${nextStatus === 'active' ? 'activo' : 'inactivo'}`);
+      } else {
+        toast.error('No se pudo actualizar el estado');
+      }
+    },
+    [canEdit],
+  );
 
-  const handleDelete = React.useCallback(async (course: CourseWithStatus) => {
-    if (!course.id) return;
-    const res = await softDeleteCourse(course.id);
-    if (res.success) {
-      setData((prev) => prev.filter((item) => item.id !== course.id));
-      toast.success('Curso eliminado correctamente');
-    } else {
-      toast.error(res.error || 'No se pudo eliminar el curso');
-    }
-  }, []);
+  const handleDelete = React.useCallback(
+    async (course: CourseWithStatus) => {
+      if (!course.id || !canDelete) return;
+      const res = await softDeleteCourse(course.id);
+      if (res.success) {
+        setData((prev) => prev.filter((item) => item.id !== course.id));
+        toast.success('Curso eliminado correctamente');
+      } else {
+        toast.error(res.error || 'No se pudo eliminar el curso');
+      }
+    },
+    [canDelete],
+  );
 
   const columns = React.useMemo<ColumnDef<CourseWithStatus>[]>(
     () => [
@@ -360,35 +373,43 @@ export function CoursesCatalog({ initialData }: CoursesCatalogProps) {
                     <IconEye className="mr-2 size-4" stroke={1.75} />
                     Vista rápida
                   </DropdownMenuItem>
-                  {row.original.id && (
-                    <DropdownMenuItem asChild>
-                      <Link href={`/courses/${row.original.id}/edit`}>
-                        <IconEdit className="mr-2 size-4" stroke={1.75} />
-                        Editar
-                      </Link>
-                    </DropdownMenuItem>
+                  {canEdit && (
+                    <>
+                      {row.original.id && (
+                        <DropdownMenuItem asChild>
+                          <Link href={`/courses/${row.original.id}/edit`}>
+                            <IconEdit className="mr-2 size-4" stroke={1.75} />
+                            Editar
+                          </Link>
+                        </DropdownMenuItem>
+                      )}
+                      <DropdownMenuItem onClick={() => handleToggleStatus(row.original)}>
+                        {isActive ? (
+                          <>
+                            <IconCircleDashed className="mr-2 size-4" stroke={1.75} />
+                            Desactivar
+                          </>
+                        ) : (
+                          <>
+                            <IconCircleCheckFilled className="mr-2 size-4 text-success" />
+                            Activar
+                          </>
+                        )}
+                      </DropdownMenuItem>
+                    </>
                   )}
-                  <DropdownMenuItem onClick={() => handleToggleStatus(row.original)}>
-                    {isActive ? (
-                      <>
-                        <IconCircleDashed className="mr-2 size-4" stroke={1.75} />
-                        Desactivar
-                      </>
-                    ) : (
-                      <>
-                        <IconCircleCheckFilled className="mr-2 size-4 text-success" />
-                        Activar
-                      </>
-                    )}
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    variant="destructive"
-                    onClick={() => handleDelete(row.original)}
-                  >
-                    <IconTrash className="mr-2 size-4" stroke={1.75} />
-                    Eliminar
-                  </DropdownMenuItem>
+                  {canDelete && (
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        variant="destructive"
+                        onClick={() => handleDelete(row.original)}
+                      >
+                        <IconTrash className="mr-2 size-4" stroke={1.75} />
+                        Eliminar
+                      </DropdownMenuItem>
+                    </>
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
@@ -396,7 +417,7 @@ export function CoursesCatalog({ initialData }: CoursesCatalogProps) {
         },
       },
     ],
-    [handleDelete, handleToggleStatus],
+    [canDelete, canEdit, handleDelete, handleToggleStatus],
   );
 
   const tableSortableId = React.useId();
@@ -502,12 +523,14 @@ export function CoursesCatalog({ initialData }: CoursesCatalogProps) {
             </Button>
           </div>
 
-          <Button asChild size="sm" className="h-9 gap-1.5 px-3.5 text-xs sm:text-sm">
-            <Link href="/courses/new">
-              <IconPlus className="size-4" stroke={2} />
-              <span>Nuevo Curso</span>
-            </Link>
-          </Button>
+          <PermissionGate module="courses" action="create">
+            <Button asChild size="sm" className="h-9 gap-1.5 px-3.5 text-xs sm:text-sm">
+              <Link href="/courses/new">
+                <IconPlus className="size-4" stroke={2} />
+                <span>Nuevo Curso</span>
+              </Link>
+            </Button>
+          </PermissionGate>
         </div>
       </div>
 
@@ -606,8 +629,8 @@ export function CoursesCatalog({ initialData }: CoursesCatalogProps) {
                     selected={row.getIsSelected()}
                     onSelectChange={(checked) => row.toggleSelected(checked)}
                     onPreview={setPreviewCourse}
-                    onToggleStatus={handleToggleStatus}
-                    onDelete={handleDelete}
+                    onToggleStatus={canEdit ? handleToggleStatus : undefined}
+                    onDelete={canDelete ? handleDelete : undefined}
                   />
                 );
               })}
@@ -805,12 +828,14 @@ function CourseDetailDrawer({
 
         <DrawerFooter className="flex-row gap-2">
           {course.id && (
-            <Button asChild className="flex-1">
-              <Link href={`/courses/${course.id}/edit`}>
-                <IconEdit className="mr-2 size-4" stroke={2} />
-                Editar Curso
-              </Link>
-            </Button>
+            <PermissionGate module="courses" action="edit">
+              <Button asChild className="flex-1">
+                <Link href={`/courses/${course.id}/edit`}>
+                  <IconEdit className="mr-2 size-4" stroke={2} />
+                  Editar Curso
+                </Link>
+              </Button>
+            </PermissionGate>
           )}
           <DrawerClose asChild>
             <Button variant="outline" className="flex-1">

@@ -19,6 +19,7 @@ import {
   IconTrash,
 } from '@tabler/icons-react';
 
+import { useUser } from '@/components/providers/user-provider';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
@@ -30,6 +31,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { hasUserPermission } from '@/lib/permissions';
 import { Course } from '@/lib/validations/course';
 import { cn } from '@/lib/utils';
 
@@ -72,6 +74,10 @@ export function CourseCard({
   onToggleStatus,
   onDelete,
 }: CourseCardProps) {
+  const { user: currentUser } = useUser();
+  const canEdit = hasUserPermission(currentUser, 'courses', 'edit');
+  const canDelete = hasUserPermission(currentUser, 'courses', 'delete');
+
   const [imgError, setImgError] = React.useState(false);
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -195,37 +201,45 @@ export function CourseCard({
                 <IconEye className="mr-2 size-4" stroke={1.75} />
                 Vista rápida
               </DropdownMenuItem>
-              {course.id && (
-                <DropdownMenuItem asChild>
-                  <Link href={`/courses/${course.id}/edit`}>
-                    <IconEdit className="mr-2 size-4" stroke={1.75} />
-                    Editar
-                  </Link>
-                </DropdownMenuItem>
-              )}
-              {onToggleStatus && (
-                <DropdownMenuItem onClick={() => onToggleStatus(course)}>
-                  {statusInfo.isActive ? (
-                    <>
-                      <IconCircleDashed className="mr-2 size-4" stroke={1.75} />
-                      Desactivar
-                    </>
-                  ) : (
-                    <>
-                      <IconCircleCheckFilled className="mr-2 size-4 text-success" />
-                      Activar
-                    </>
+              {canEdit && (
+                <>
+                  {course.id && (
+                    <DropdownMenuItem asChild>
+                      <Link href={`/courses/${course.id}/edit`}>
+                        <IconEdit className="mr-2 size-4" stroke={1.75} />
+                        Editar
+                      </Link>
+                    </DropdownMenuItem>
                   )}
-                </DropdownMenuItem>
+                  {onToggleStatus && (
+                    <DropdownMenuItem onClick={() => onToggleStatus(course)}>
+                      {statusInfo.isActive ? (
+                        <>
+                          <IconCircleDashed className="mr-2 size-4" stroke={1.75} />
+                          Desactivar
+                        </>
+                      ) : (
+                        <>
+                          <IconCircleCheckFilled className="mr-2 size-4 text-success" />
+                          Activar
+                        </>
+                      )}
+                    </DropdownMenuItem>
+                  )}
+                </>
               )}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                className="text-destructive focus:text-destructive"
-                onClick={() => onDelete?.(course)}
-              >
-                <IconTrash className="mr-2 size-4" stroke={1.75} />
-                Eliminar
-              </DropdownMenuItem>
+              {canDelete && onDelete && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    className="text-destructive focus:text-destructive"
+                    onClick={() => onDelete(course)}
+                  >
+                    <IconTrash className="mr-2 size-4" stroke={1.75} />
+                    Eliminar
+                  </DropdownMenuItem>
+                </>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

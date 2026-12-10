@@ -31,8 +31,26 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar';
+import {
+  hasUserPermission,
+  type CurrentUser,
+  type ModuleActionMap,
+  type ModuleKey,
+} from '@/lib/permissions';
 
-const navMain: NavItem[] = [
+type NavPermission = {
+  [M in ModuleKey]: {
+    module: M;
+    action: ModuleActionMap[M];
+  };
+}[ModuleKey];
+
+interface ProtectedNavItem extends Omit<NavItem, 'items'> {
+  permission?: NavPermission;
+  items?: ProtectedNavItem[];
+}
+
+const navMain: ProtectedNavItem[] = [
   {
     title: 'Dashboard',
     url: '/',
@@ -50,11 +68,13 @@ const navMain: NavItem[] = [
             title: 'Crear',
             url: '/users/create',
             icon: IconPlus,
+            permission: { module: 'users', action: 'create' },
           },
           {
             title: 'Lista',
             url: '/users',
             icon: IconList,
+            permission: { module: 'users', action: 'view' },
           },
         ],
       },
@@ -66,11 +86,13 @@ const navMain: NavItem[] = [
             title: 'Crear',
             url: '/roles/create',
             icon: IconPlus,
+            permission: { module: 'roles', action: 'create' },
           },
           {
             title: 'Lista',
             url: '/roles',
             icon: IconList,
+            permission: { module: 'roles', action: 'view' },
           },
         ],
       },
@@ -84,11 +106,13 @@ const navMain: NavItem[] = [
         title: 'Crear',
         url: '/courses/create',
         icon: IconPlus,
+        permission: { module: 'courses', action: 'create' },
       },
       {
         title: 'Lista',
         url: '/courses',
         icon: IconList,
+        permission: { module: 'courses', action: 'view' },
       },
     ],
   },
@@ -100,11 +124,13 @@ const navMain: NavItem[] = [
         title: 'Crear',
         url: '/certificate-requests/create',
         icon: IconPlus,
+        permission: { module: 'certificates', action: 'create' },
       },
       {
         title: 'Lista',
         url: '/certificate-requests',
         icon: IconList,
+        permission: { module: 'certificates', action: 'view' },
       },
     ],
   },
@@ -116,17 +142,48 @@ const navMain: NavItem[] = [
         title: 'Registrar',
         url: '/attendances/create',
         icon: IconPlus,
+        permission: { module: 'attendances', action: 'create' },
       },
       {
         title: 'Lista',
         url: '/attendances',
         icon: IconList,
+        permission: { module: 'attendances', action: 'view' },
       },
     ],
   },
 ];
 
-const navSecondary: NavItem[] = [];
+const navSecondary: ProtectedNavItem[] = [];
+
+function filterNavItems(items: ProtectedNavItem[], user: CurrentUser | null): NavItem[] {
+  return items.reduce<NavItem[]>((acc, item) => {
+    if (
+      item.permission &&
+      !hasUserPermission(user, item.permission.module, item.permission.action as never)
+    ) {
+      return acc;
+    }
+
+    if (item.items) {
+      const visibleChildren = filterNavItems(item.items, user);
+      if (visibleChildren.length === 0 && !item.url) {
+        return acc;
+      }
+
+      const { permission: _permission, ...rest } = item;
+      acc.push({
+        ...rest,
+        items: visibleChildren,
+      });
+      return acc;
+    }
+
+    const { permission: _permission, items: _items, ...rest } = item;
+    acc.push(rest);
+    return acc;
+  }, []);
+}
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname();
@@ -138,6 +195,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       setOpenMobile(false);
     }
   }, [pathname, isMobile, setOpenMobile]);
+
+  const filteredNavMain = React.useMemo(() => filterNavItems(navMain, user), [user]);
+  const filteredNavSecondary = React.useMemo(() => filterNavItems(navSecondary, user), [user]);
 
   const currentUser = React.useMemo(
     () => ({
@@ -179,8 +239,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarHeader>
 
       <SidebarContent>
-        <NavMain items={navMain} />
-        {navSecondary.length > 0 && <NavSecondary items={navSecondary} className="mt-auto" />}
+        <NavMain items={filteredNavMain} />
+        {filteredNavSecondary.length > 0 && (
+          <NavSecondary items={filteredNavSecondary} className="mt-auto" />
+        )}
       </SidebarContent>
 
       <SidebarFooter>

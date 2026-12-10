@@ -230,3 +230,26 @@ export async function softDeleteRole(roleId: string) {
     };
   }
 }
+
+export interface RoleOption {
+  slug: string;
+  name: string;
+}
+
+export async function getActiveRoles(): Promise<RoleOption[]> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from('roles')
+    .select('slug, name')
+    .eq('is_deleted', false)
+    .eq('status', 'active')
+    .order('created_at', { ascending: true });
+
+  if (error) {
+    console.error('Error al obtener roles activos:', error);
+    return [];
+  }
+
+  return data ?? [];
+}

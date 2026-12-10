@@ -1,8 +1,10 @@
 'use client';
 
 import * as React from 'react';
-import { type Icon } from '@tabler/icons-react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
+import { type NavItem } from '@/components/sidebar/nav-main';
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -15,23 +17,21 @@ export function NavSecondary({
   items,
   ...props
 }: {
-  items: {
-    title: string;
-    url: string;
-    icon: Icon;
-  }[];
+  items: NavItem[];
 } & React.ComponentPropsWithoutRef<typeof SidebarGroup>) {
+  const pathname = usePathname();
+
   return (
     <SidebarGroup {...props}>
       <SidebarGroupContent>
         <SidebarMenu>
           {items.map((item) => (
             <SidebarMenuItem key={item.title}>
-              <SidebarMenuButton asChild>
-                <a href={item.url}>
-                  <item.icon />
+              <SidebarMenuButton asChild isActive={pathname === item.url}>
+                <Link href={item.url || '#'}>
+                  {item.icon && <item.icon size={18} stroke={1.75} />}
                   <span>{item.title}</span>
-                </a>
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           ))}

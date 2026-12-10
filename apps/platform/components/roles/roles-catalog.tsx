@@ -61,7 +61,10 @@ import {
 import dayjs from 'dayjs';
 import { toast } from 'sonner';
 
+import { useUser } from '@/components/providers/user-provider';
+import { PermissionGate } from '@/components/shared/permission-gate';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { hasUserPermission } from '@/lib/permissions';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -151,6 +154,11 @@ interface RolesCatalogProps {
 
 export function RolesCatalog({ initialData }: RolesCatalogProps) {
   const router = useRouter();
+  const { user: currentUser } = useUser();
+
+  const canEdit = hasUserPermission(currentUser, 'roles', 'edit');
+  const canDelete = hasUserPermission(currentUser, 'roles', 'delete');
+
   const [viewMode, setViewMode] = React.useState<'table' | 'cards'>('table');
   const [data, setData] = React.useState<RoleRecord[]>(() => initialData);
   const [globalFilter, setGlobalFilter] = React.useState('');
@@ -171,6 +179,7 @@ export function RolesCatalog({ initialData }: RolesCatalogProps) {
 
   const handleToggleStatus = React.useCallback(
     async (role: RoleRecord) => {
+      if (!canEdit) return;
       const nextStatus = role.status === 'active' ? 'inactive' : 'active';
       const res = await setRoleStatus(role.id, nextStatus);
 
@@ -184,11 +193,12 @@ export function RolesCatalog({ initialData }: RolesCatalogProps) {
         toast.error(res.error || 'No se pudo actualizar el estado del rol');
       }
     },
-    [router],
+    [canEdit, router],
   );
 
   const handleDelete = React.useCallback(
     async (role: RoleRecord) => {
+      if (!canDelete) return;
       if (!confirm(`¿Estás seguro de eliminar el rol "${role.name}"?`)) return;
 
       const res = await softDeleteRole(role.id);
@@ -200,7 +210,7 @@ export function RolesCatalog({ initialData }: RolesCatalogProps) {
         toast.error(res.error || 'No se pudo eliminar el rol');
       }
     },
-    [router],
+    [canDelete, router],
   );
 
   const columns = React.useMemo<ColumnDef<RoleRecord>[]>(
@@ -376,30 +386,38 @@ export function RolesCatalog({ initialData }: RolesCatalogProps) {
                     <IconEye className="mr-2 size-4" stroke={1.75} />
                     Ver permisos
                   </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href={`/roles/${role.id}/edit`}>
-                      <IconEdit className="mr-2 size-4" stroke={1.75} />
-                      Editar
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handleToggleStatus(role)}>
-                    {isActive ? (
-                      <>
-                        <IconCircleDashed className="mr-2 size-4" stroke={1.75} />
-                        Desactivar
-                      </>
-                    ) : (
-                      <>
-                        <IconCircleCheckFilled className="mr-2 size-4 text-success" />
-                        Activar
-                      </>
-                    )}
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem variant="destructive" onClick={() => handleDelete(role)}>
-                    <IconTrash className="mr-2 size-4" stroke={1.75} />
-                    Eliminar
-                  </DropdownMenuItem>
+                  {canEdit && (
+                    <>
+                      <DropdownMenuItem asChild>
+                        <Link href={`/roles/${role.id}/edit`}>
+                          <IconEdit className="mr-2 size-4" stroke={1.75} />
+                          Editar
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleToggleStatus(role)}>
+                        {isActive ? (
+                          <>
+                            <IconCircleDashed className="mr-2 size-4" stroke={1.75} />
+                            Desactivar
+                          </>
+                        ) : (
+                          <>
+                            <IconCircleCheckFilled className="mr-2 size-4 text-success" />
+                            Activar
+                          </>
+                        )}
+                      </DropdownMenuItem>
+                    </>
+                  )}
+                  {canDelete && (
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem variant="destructive" onClick={() => handleDelete(role)}>
+                        <IconTrash className="mr-2 size-4" stroke={1.75} />
+                        Eliminar
+                      </DropdownMenuItem>
+                    </>
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
@@ -407,7 +425,7 @@ export function RolesCatalog({ initialData }: RolesCatalogProps) {
         },
       },
     ],
-    [handleDelete, handleToggleStatus],
+    [canDelete, canEdit, handleDelete, handleToggleStatus],
   );
 
   const tableSortableId = React.useId();
@@ -527,12 +545,14 @@ export function RolesCatalog({ initialData }: RolesCatalogProps) {
             </Button>
           </div>
 
-          <Button asChild size="sm" className="h-9 gap-1.5 px-3.5 text-xs sm:text-sm">
-            <Link href="/roles/create">
-              <IconPlus className="size-4" stroke={2} />
-              <span>Nuevo Rol</span>
-            </Link>
-          </Button>
+          <PermissionGate module="roles" action="create">
+            <Button asChild size="sm" className="h-9 gap-1.5 px-3.5 text-xs sm:text-sm">
+              <Link href="/roles/create">
+                <IconPlus className="size-4" stroke={2} />
+                <span>Nuevo Rol</span>
+              </Link>
+            </Button>
+          </PermissionGate>
         </div>
       </div>
 
@@ -631,8 +651,8 @@ export function RolesCatalog({ initialData }: RolesCatalogProps) {
                     selected={row.getIsSelected()}
                     onSelectChange={(checked) => row.toggleSelected(checked)}
                     onPreview={setPreviewRole}
-                    onToggleStatus={handleToggleStatus}
-                    onDelete={handleDelete}
+                    onToggleStatus={canEdit ? handleToggleStatus : undefined}
+                    onDelete={canDelete ? handleDelete : undefined}
                   />
                 );
               })}
@@ -824,12 +844,14 @@ function RoleDetailDrawer({
         </div>
 
         <DrawerFooter className="flex-row gap-2">
-          <Button asChild className="flex-1">
-            <Link href={`/roles/${role.id}/edit`}>
-              <IconEdit className="mr-2 size-4" stroke={2} />
-              Editar Rol
-            </Link>
-          </Button>
+          <PermissionGate module="roles" action="edit">
+            <Button asChild className="flex-1">
+              <Link href={`/roles/${role.id}/edit`}>
+                <IconEdit className="mr-2 size-4" stroke={2} />
+                Editar Rol
+              </Link>
+            </Button>
+          </PermissionGate>
           <DrawerClose asChild>
             <Button variant="outline" className="flex-1">
               Cerrar

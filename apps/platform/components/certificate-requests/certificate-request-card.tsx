@@ -23,6 +23,7 @@ import {
   IconX,
 } from '@tabler/icons-react';
 
+import { useUser } from '@/components/providers/user-provider';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
@@ -39,6 +40,7 @@ import {
   CERTIFICATE_STATUS_LABELS,
   CertificateStatus,
 } from '@/constants/certificate-requests-status';
+import { hasUserPermission } from '@/lib/permissions';
 import { type Certificate } from '@/lib/validations/certificate';
 import { cn } from '@/lib/utils';
 
@@ -69,6 +71,11 @@ export function CertificateRequestCard({
   onDelete,
   onSendEmail,
 }: CertificateRequestCardProps) {
+  const { user: currentUser } = useUser();
+  const canCreate = hasUserPermission(currentUser, 'certificates', 'create');
+  const canApprove = hasUserPermission(currentUser, 'certificates', 'approve');
+  const canDelete = hasUserPermission(currentUser, 'certificates', 'delete');
+
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: sortableId ?? certificate.id ?? certificate.document_number,
     disabled: !sortableId,
@@ -184,7 +191,7 @@ export function CertificateRequestCard({
                         Ver PDF
                       </Link>
                     </DropdownMenuItem>
-                    {status === 'pending' && (
+                    {status === 'pending' && (canCreate || canApprove) && (
                       <DropdownMenuItem asChild>
                         <Link href={`/certificate-requests/${certificate.id}/edit`}>
                           <IconEdit className="mr-2 size-4" stroke={1.75} />
@@ -195,7 +202,7 @@ export function CertificateRequestCard({
                   </>
                 )}
 
-                {status === 'approved' && onSendEmail && (
+                {status === 'approved' && canApprove && onSendEmail && (
                   <>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
@@ -208,30 +215,40 @@ export function CertificateRequestCard({
                   </>
                 )}
 
-                {status === 'pending' && (
+                {status === 'pending' && (canApprove || canDelete) && (
                   <>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      onClick={() => onApprove?.(certificate)}
-                      className="text-success focus:text-success"
-                    >
-                      <IconCheck className="mr-2 size-4" stroke={2} />
-                      Aprobar Solicitud
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => onReject?.(certificate)}
-                      className="text-destructive focus:text-destructive"
-                    >
-                      <IconX className="mr-2 size-4" stroke={2} />
-                      Rechazar Solicitud
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => onDelete?.(certificate)}
-                      className="text-destructive focus:text-destructive"
-                    >
-                      <IconTrash className="mr-2 size-4" stroke={1.75} />
-                      Eliminar
-                    </DropdownMenuItem>
+                    {canApprove && (
+                      <>
+                        {onApprove && (
+                          <DropdownMenuItem
+                            onClick={() => onApprove(certificate)}
+                            className="text-success focus:text-success"
+                          >
+                            <IconCheck className="mr-2 size-4" stroke={2} />
+                            Aprobar Solicitud
+                          </DropdownMenuItem>
+                        )}
+                        {onReject && (
+                          <DropdownMenuItem
+                            onClick={() => onReject(certificate)}
+                            className="text-destructive focus:text-destructive"
+                          >
+                            <IconX className="mr-2 size-4" stroke={2} />
+                            Rechazar Solicitud
+                          </DropdownMenuItem>
+                        )}
+                      </>
+                    )}
+                    {canDelete && onDelete && (
+                      <DropdownMenuItem
+                        onClick={() => onDelete(certificate)}
+                        className="text-destructive focus:text-destructive"
+                      >
+                        <IconTrash className="mr-2 size-4" stroke={1.75} />
+                        Eliminar
+                      </DropdownMenuItem>
+                    )}
                   </>
                 )}
               </DropdownMenuContent>

@@ -37,7 +37,12 @@ function formatActionError(error: unknown, fallback: string): string {
   if (error instanceof ZodError) {
     return error.issues[0]?.message || 'Datos de formulario no válidos';
   }
-  if (error instanceof Error) {
+  if (
+    error &&
+    typeof error === 'object' &&
+    'message' in error &&
+    typeof error.message === 'string'
+  ) {
     return error.message;
   }
   return fallback;
@@ -98,34 +103,64 @@ export async function saveUser(values: UserFormValues) {
     const validated = userSchema.parse(values);
     const supabaseAdmin = getSupabaseAdmin();
 
+    const { assigned_zone: _assignedZone, ...profileFields } = validated;
+
     const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
       email: validated.email,
       password: validated.document_number,
       email_confirm: true,
-      user_metadata: { role: validated.role },
+      user_metadata: {
+        role: validated.role,
+        status: validated.status,
+        document_type: validated.document_type,
+        document_number: validated.document_number,
+        first_names: validated.first_names,
+        paternal_surname: validated.paternal_surname,
+        maternal_surname: validated.maternal_surname,
+        country_code: validated.country_code ?? '+51',
+        phone: validated.phone,
+        region: validated.region,
+        province: validated.province,
+        district: validated.district,
+        promoter_code: validated.promoter_code || null,
+        student_code: validated.student_code || null,
+        modality: validated.modality || null,
+        academic_specialty: validated.academic_specialty || null,
+        academic_degree: validated.academic_degree || null,
+      },
     });
 
     if (authError) throw authError;
 
+    const adminDetails = `${adminUser.user_metadata?.first_names || ''}|${adminUser.email}`;
+
     const profileWithAudit = {
-      ...validated,
+      ...profileFields,
+      promoter_code: validated.promoter_code || null,
+      student_code: validated.student_code || null,
+      modality: validated.modality || null,
+      academic_specialty: validated.academic_specialty || null,
+      academic_degree: validated.academic_degree || null,
       id: authData.user.id,
       created_by: adminUser.id,
-      updated_by: adminUser.id,
+      updated_by: adminDetails,
+      updated_at: new Date().toISOString(),
       is_deleted: false,
     };
 
-    const { error: profileError } = await supabaseAdmin.from('profiles').insert(profileWithAudit);
+    // Usamos upsert porque el trigger on_auth_user_created ya creó la fila base
+    const { error: profileError } = await supabaseAdmin
+      .from('profiles')
+      .upsert(profileWithAudit, { onConflict: 'id' });
 
     if (profileError) {
       await supabaseAdmin.auth.admin.deleteUser(authData.user.id);
       throw profileError;
     }
 
-    // Si se crea ya suspendido o inactivo, bloqueamos el inicio de sesión en Auth
     if (validated.status !== 'active') {
       await supabaseAdmin.auth.admin.updateUserById(authData.user.id, {
-        ban_duration: '876000h', // ~100 años
+        ban_duration: '876000h',
       });
     }
 

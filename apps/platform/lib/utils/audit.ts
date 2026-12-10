@@ -1,5 +1,5 @@
-import { auditSchema } from "@/lib/validations/common";
-import * as z from "zod";
+import { auditSchema } from '@/lib/validations/common';
+import * as z from 'zod';
 
 type AuditProps = z.infer<typeof auditSchema>;
 

@@ -61,7 +61,10 @@ import {
 } from '@tanstack/react-table';
 import { toast } from 'sonner';
 
+import { useUser } from '@/components/providers/user-provider';
+import { PermissionGate } from '@/components/shared/permission-gate';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { hasUserPermission } from '@/lib/permissions';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -151,6 +154,11 @@ interface UsersCatalogProps {
 
 export function UsersCatalog({ initialData }: UsersCatalogProps) {
   const router = useRouter();
+  const { user: currentUser } = useUser();
+
+  const canEdit = hasUserPermission(currentUser, 'users', 'edit');
+  const canSuspend = hasUserPermission(currentUser, 'users', 'suspend');
+
   const [viewMode, setViewMode] = React.useState<'table' | 'cards'>('table');
   const [data, setData] = React.useState<UserProfileRecord[]>(() => initialData);
   const [globalFilter, setGlobalFilter] = React.useState('');
@@ -171,7 +179,7 @@ export function UsersCatalog({ initialData }: UsersCatalogProps) {
 
   const handleToggleStatus = React.useCallback(
     async (user: UserProfileRecord) => {
-      if (!user.id) return;
+      if (!user.id || !canSuspend) return;
       const isCurrentlyActive = user.status === 'active';
       const nextStatus = isCurrentlyActive ? 'inactive' : 'active';
 
@@ -186,12 +194,12 @@ export function UsersCatalog({ initialData }: UsersCatalogProps) {
         toast.error('No se pudo actualizar el estado del usuario');
       }
     },
-    [router],
+    [canSuspend, router],
   );
 
   const handleDelete = React.useCallback(
     async (user: UserProfileRecord) => {
-      if (!user.id) return;
+      if (!user.id || !canSuspend) return;
       if (!confirm('¿Estás seguro de eliminar este usuario?')) return;
 
       const res = await softDeleteUser(user.id);
@@ -203,7 +211,7 @@ export function UsersCatalog({ initialData }: UsersCatalogProps) {
         toast.error(res.error || 'No se pudo eliminar el usuario');
       }
     },
-    [router],
+    [canSuspend, router],
   );
 
   const columns = React.useMemo<ColumnDef<UserProfileRecord>[]>(
@@ -392,7 +400,8 @@ export function UsersCatalog({ initialData }: UsersCatalogProps) {
                     <IconEye className="mr-2 size-4" stroke={1.75} />
                     Vista rápida
                   </DropdownMenuItem>
-                  {user.id && (
+
+                  {canEdit && user.id && (
                     <DropdownMenuItem asChild>
                       <Link href={`/users/${user.id}/edit`}>
                         <IconEdit className="mr-2 size-4" stroke={1.75} />
@@ -400,24 +409,29 @@ export function UsersCatalog({ initialData }: UsersCatalogProps) {
                       </Link>
                     </DropdownMenuItem>
                   )}
-                  <DropdownMenuItem onClick={() => handleToggleStatus(user)}>
-                    {isActive ? (
-                      <>
-                        <IconCircleDashed className="mr-2 size-4" stroke={1.75} />
-                        Desactivar
-                      </>
-                    ) : (
-                      <>
-                        <IconCircleCheckFilled className="mr-2 size-4 text-success" />
-                        Activar
-                      </>
-                    )}
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem variant="destructive" onClick={() => handleDelete(user)}>
-                    <IconTrash className="mr-2 size-4" stroke={1.75} />
-                    Eliminar
-                  </DropdownMenuItem>
+
+                  {canSuspend && (
+                    <>
+                      <DropdownMenuItem onClick={() => handleToggleStatus(user)}>
+                        {isActive ? (
+                          <>
+                            <IconCircleDashed className="mr-2 size-4" stroke={1.75} />
+                            Desactivar
+                          </>
+                        ) : (
+                          <>
+                            <IconCircleCheckFilled className="mr-2 size-4 text-success" />
+                            Activar
+                          </>
+                        )}
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem variant="destructive" onClick={() => handleDelete(user)}>
+                        <IconTrash className="mr-2 size-4" stroke={1.75} />
+                        Eliminar
+                      </DropdownMenuItem>
+                    </>
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
@@ -425,7 +439,7 @@ export function UsersCatalog({ initialData }: UsersCatalogProps) {
         },
       },
     ],
-    [handleDelete, handleToggleStatus],
+    [canEdit, canSuspend, handleDelete, handleToggleStatus],
   );
 
   const tableSortableId = React.useId();
@@ -546,12 +560,14 @@ export function UsersCatalog({ initialData }: UsersCatalogProps) {
             </Button>
           </div>
 
-          <Button asChild size="sm" className="h-9 gap-1.5 px-3.5 text-xs sm:text-sm">
-            <Link href="/users/new">
-              <IconPlus className="size-4" stroke={2} />
-              <span>Nuevo Usuario</span>
-            </Link>
-          </Button>
+          <PermissionGate module="users" action="create">
+            <Button asChild size="sm" className="h-9 gap-1.5 px-3.5 text-xs sm:text-sm">
+              <Link href="/users/new">
+                <IconPlus className="size-4" stroke={2} />
+                <span>Nuevo Usuario</span>
+              </Link>
+            </Button>
+          </PermissionGate>
         </div>
       </div>
 
@@ -650,8 +666,8 @@ export function UsersCatalog({ initialData }: UsersCatalogProps) {
                     selected={row.getIsSelected()}
                     onSelectChange={(checked) => row.toggleSelected(checked)}
                     onPreview={setPreviewUser}
-                    onToggleStatus={handleToggleStatus}
-                    onDelete={handleDelete}
+                    onToggleStatus={canSuspend ? handleToggleStatus : undefined}
+                    onDelete={canSuspend ? handleDelete : undefined}
                   />
                 );
               })}
@@ -858,12 +874,14 @@ function UserDetailDrawer({
 
         <DrawerFooter className="flex-row gap-2">
           {user.id && (
-            <Button asChild className="flex-1">
-              <Link href={`/users/${user.id}/edit`}>
-                <IconEdit className="mr-2 size-4" stroke={2} />
-                Editar Usuario
-              </Link>
-            </Button>
+            <PermissionGate module="users" action="edit">
+              <Button asChild className="flex-1">
+                <Link href={`/users/${user.id}/edit`}>
+                  <IconEdit className="mr-2 size-4" stroke={2} />
+                  Editar Usuario
+                </Link>
+              </Button>
+            </PermissionGate>
           )}
           <DrawerClose asChild>
             <Button variant="outline" className="flex-1">

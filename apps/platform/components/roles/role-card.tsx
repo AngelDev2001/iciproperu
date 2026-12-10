@@ -18,6 +18,7 @@ import {
   IconTrash,
 } from '@tabler/icons-react';
 
+import { useUser } from '@/components/providers/user-provider';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
@@ -30,6 +31,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { hasUserPermission } from '@/lib/permissions';
 import { cn } from '@/lib/utils';
 import { PERMISSION_MODULES, RoleFormValues } from '@/lib/validations/role';
 
@@ -82,6 +84,10 @@ export function RoleCard({
   onToggleStatus,
   onDelete,
 }: RoleCardProps) {
+  const { user: currentUser } = useUser();
+  const canEdit = hasUserPermission(currentUser, 'roles', 'edit');
+  const canDelete = hasUserPermission(currentUser, 'roles', 'delete');
+
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: sortableId ?? role.id,
     disabled: !sortableId,
@@ -189,35 +195,43 @@ export function RoleCard({
                 <IconEye className="mr-2 size-4" stroke={1.75} />
                 Ver permisos
               </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href={`/roles/${role.id}/edit`}>
-                  <IconEdit className="mr-2 size-4" stroke={1.75} />
-                  Editar
-                </Link>
-              </DropdownMenuItem>
-              {onToggleStatus && (
-                <DropdownMenuItem onClick={() => onToggleStatus(role)}>
-                  {isActive ? (
-                    <>
-                      <IconCircleDashed className="mr-2 size-4" stroke={1.75} />
-                      Desactivar
-                    </>
-                  ) : (
-                    <>
-                      <IconCircleCheckFilled className="mr-2 size-4 text-success" />
-                      Activar
-                    </>
+              {canEdit && (
+                <>
+                  <DropdownMenuItem asChild>
+                    <Link href={`/roles/${role.id}/edit`}>
+                      <IconEdit className="mr-2 size-4" stroke={1.75} />
+                      Editar
+                    </Link>
+                  </DropdownMenuItem>
+                  {onToggleStatus && (
+                    <DropdownMenuItem onClick={() => onToggleStatus(role)}>
+                      {isActive ? (
+                        <>
+                          <IconCircleDashed className="mr-2 size-4" stroke={1.75} />
+                          Desactivar
+                        </>
+                      ) : (
+                        <>
+                          <IconCircleCheckFilled className="mr-2 size-4 text-success" />
+                          Activar
+                        </>
+                      )}
+                    </DropdownMenuItem>
                   )}
-                </DropdownMenuItem>
+                </>
               )}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                className="text-destructive focus:text-destructive"
-                onClick={() => onDelete?.(role)}
-              >
-                <IconTrash className="mr-2 size-4" stroke={1.75} />
-                Eliminar
-              </DropdownMenuItem>
+              {canDelete && onDelete && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    className="text-destructive focus:text-destructive"
+                    onClick={() => onDelete(role)}
+                  >
+                    <IconTrash className="mr-2 size-4" stroke={1.75} />
+                    Eliminar
+                  </DropdownMenuItem>
+                </>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

@@ -1,34 +1,16 @@
-'use client';
+import { redirect } from 'next/navigation';
+import { getActiveRoles } from '@/app/actions/role-actions';
+import { getCurrentUser } from '@/lib/auth/get-current-user';
+import { hasUserPermission } from '@/lib/permissions';
+import { CreateUserClient } from './create-user-client';
 
-import * as React from 'react';
-import { useRouter } from 'next/navigation';
-import { toast } from 'sonner';
+export default async function CreateUserPage() {
+  const user = await getCurrentUser();
+  if (!hasUserPermission(user, 'users', 'create')) {
+    redirect('/users');
+  }
 
-import { saveUser } from '@/app/actions/profiles-actions';
-import { UserFormValues } from '@/lib/validations/user';
-import { UserForm } from '@/components/users/user-form';
+  const roles = await getActiveRoles();
 
-export default function CreateUserPage() {
-  const router = useRouter();
-  const [isPending, startTransition] = React.useTransition();
-
-  const handleCreateUser = (values: UserFormValues) => {
-    startTransition(async () => {
-      try {
-        const result = await saveUser(values);
-
-        if (result.success) {
-          toast.success('Usuario registrado exitosamente');
-          router.push('/users');
-          router.refresh();
-        } else {
-          toast.error(result.error || 'Ocurrió un error al registrar el usuario');
-        }
-      } catch {
-        toast.error('Error inesperado de conexión');
-      }
-    });
-  };
-
-  return <UserForm mode="create" onSubmit={handleCreateUser} isPending={isPending} />;
+  return <CreateUserClient roles={roles} />;
 }

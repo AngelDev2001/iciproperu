@@ -28,7 +28,7 @@ export async function saveCertificate(values: Certificate) {
     const auditData = assignCreateProps(user.id, userDetails);
 
     const { data: newEntry, error: insertError } = await supabase
-      .from('certificates')
+      .from('certificate_requests')
       .insert([
         {
           ...validated,
@@ -59,7 +59,7 @@ export async function getCertificateById(id: string) {
 
   try {
     const { data, error } = await supabase
-      .from('certificates')
+      .from('certificate_requests')
       .select('*')
       .eq('id', id)
       .eq('is_deleted', false)
@@ -77,7 +77,7 @@ export async function getCertificateById(id: string) {
 export async function getCertificates() {
   const supabase = await createClient();
   const { data, error } = await supabase
-    .from('certificates')
+    .from('certificate_requests')
     .select('*')
     .eq('is_deleted', false)
     .order('created_at', { ascending: false });
@@ -99,7 +99,7 @@ export async function updateCertificate(id: string, updates: Partial<Certificate
     const auditUpdate = assignUpdateProps(user.id, userDetails);
 
     const { error } = await supabase
-      .from('certificates')
+      .from('certificate_requests')
       .update({
         ...updates,
         ...auditUpdate,
@@ -132,7 +132,7 @@ export async function deleteCertificate(id: string) {
     const auditDelete = assignDeleteProps(user.id, userDetails);
 
     const { error } = await supabase
-      .from('certificates')
+      .from('certificate_requests')
       .update({
         ...auditDelete,
       })
@@ -153,7 +153,7 @@ export async function getNextCertificateCode() {
   const supabase = await createClient();
 
   const { count, error } = await supabase
-    .from('certificates')
+    .from('certificate_requests')
     .select('*', { count: 'exact', head: true })
     .not('certificate_code', 'is', null);
 

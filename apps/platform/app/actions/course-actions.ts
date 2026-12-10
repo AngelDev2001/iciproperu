@@ -10,10 +10,10 @@ async function uploadImage(file: File) {
 
   const fileExt = file.name.split('.').pop();
   const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
-  const filePath = `course-covers/${fileName}`;
+  const filePath = `${fileName}`;
 
-  const { data, error: uploadError } = await supabase.storage
-    .from('courses')
+  const { error: uploadError } = await supabase.storage
+    .from('course-covers')
     .upload(filePath, file);
 
   if (uploadError) {
@@ -22,7 +22,7 @@ async function uploadImage(file: File) {
 
   const {
     data: { publicUrl },
-  } = supabase.storage.from('courses').getPublicUrl(filePath);
+  } = supabase.storage.from('course-covers').getPublicUrl(filePath);
 
   return publicUrl;
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useRouter } from 'next/navigation';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -33,6 +34,7 @@ import {
 } from '@/components/ui/dialog';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { createClient } from '@/lib/supabase/client';
 
 const profileSchema = z.object({
   first_names: z.string().trim().min(2, 'Ingresa tus nombres'),
@@ -48,38 +50,68 @@ const profileSchema = z.object({
 type ProfileFormValues = z.infer<typeof profileSchema>;
 type UploadTarget = 'avatar' | 'cover' | null;
 
-export default function ProfilePage() {
-  const { user } = useUser();
+async function uploadProfileMedia(
+  supabase: ReturnType<typeof createClient>,
+  userId: string,
+  folderName: 'avatar' | 'cover',
+  file: File,
+): Promise<string> {
+  const fileExt = file.name.split('.').pop()?.toLowerCase() || 'webp';
+  const filePath = `${userId}/${folderName}.${fileExt}`;
 
-  // Estados para archivos nuevos seleccionados desde el modal
+  const { error: uploadError } = await supabase.storage.from('profiles').upload(filePath, file, {
+    upsert: true,
+    contentType: file.type,
+  });
+
+  if (uploadError) {
+    throw new Error(`Error al subir ${folderName}: ${uploadError.message}`);
+  }
+
+  const {
+    data: { publicUrl },
+  } = supabase.storage.from('profiles').getPublicUrl(filePath);
+
+  return `${publicUrl}?t=${Date.now()}`;
+}
+
+export default function ProfilePage() {
+  const router = useRouter();
+  const { user } = useUser();
+  const supabase = React.useMemo(() => createClient(), []);
+
+  // Archivos nuevos seleccionados desde el modal
   const [avatarFile, setAvatarFile] = React.useState<File | null>(null);
   const [coverFile, setCoverFile] = React.useState<File | null>(null);
+  const [coverRemoved, setCoverRemoved] = React.useState(false);
 
-  // URLs actuales (desde sesión/BD)
-  const initialAvatarUrl = user?.avatarUrl ?? null;
-  const initialCoverUrl: string | null = null; // Conectar luego con profile.cover_url
+  // URLs persistidas en BD
+  const [savedAvatarUrl, setSavedAvatarUrl] = React.useState<string | null>(
+    user?.avatarUrl ?? null,
+  );
+  const [savedCoverUrl, setSavedCoverUrl] = React.useState<string | null>(user?.coverUrl ?? null);
 
   // Previsualizaciones locales
-  const [avatarPreview, setAvatarPreview] = React.useState<string | null>(initialAvatarUrl);
-  const [coverPreview, setCoverPreview] = React.useState<string | null>(initialCoverUrl);
+  const [avatarPreview, setAvatarPreview] = React.useState<string | null>(savedAvatarUrl);
+  const [coverPreview, setCoverPreview] = React.useState<string | null>(savedCoverUrl);
 
   // Estado del modal de subida
   const [uploadTarget, setUploadTarget] = React.useState<UploadTarget>(null);
   const [modalFiles, setModalFiles] = React.useState<File[]>([]);
   const [modalError, setModalError] = React.useState<string | undefined>(undefined);
 
-  const defaultValues = React.useMemo<ProfileFormValues>(() => {
-    const parts = (user?.fullName ?? 'Angel Gala').trim().split(/\s+/);
+  const [loadedValues, setLoadedValues] = React.useState<ProfileFormValues>(() => {
+    const parts = (user?.fullName ?? '').trim().split(/\s+/);
     return {
       first_names: parts[0] ?? '',
       last_names: parts.slice(1).join(' ') ?? '',
       phone: '',
     };
-  }, [user?.fullName]);
+  });
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
-    defaultValues,
+    defaultValues: loadedValues,
   });
 
   const {
@@ -90,13 +122,43 @@ export default function ProfilePage() {
     formState: { isSubmitting, isDirty },
   } = form;
 
+  // Cargar datos completos desde public.profiles
   React.useEffect(() => {
-    reset(defaultValues);
-  }, [defaultValues, reset]);
+    if (!user?.id) return;
 
-  React.useEffect(() => {
-    setAvatarPreview(initialAvatarUrl);
-  }, [initialAvatarUrl]);
+    let isMounted = true;
+    (async () => {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('first_names, paternal_surname, maternal_surname, phone, avatar_url, cover_url')
+        .eq('id', user.id)
+        .maybeSingle();
+
+      if (!isMounted || !profile) return;
+
+      const lastNames = [profile.paternal_surname, profile.maternal_surname]
+        .filter(Boolean)
+        .join(' ')
+        .trim();
+
+      const nextValues: ProfileFormValues = {
+        first_names: profile.first_names ?? '',
+        last_names: lastNames,
+        phone: profile.phone ?? '',
+      };
+
+      setLoadedValues(nextValues);
+      reset(nextValues);
+      setSavedAvatarUrl(profile.avatar_url ?? null);
+      setSavedCoverUrl(profile.cover_url ?? null);
+      setAvatarPreview(profile.avatar_url ?? null);
+      setCoverPreview(profile.cover_url ?? null);
+    })();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [user?.id, supabase, reset]);
 
   // Limpieza de ObjectURLs al desmontar
   React.useEffect(() => {
@@ -120,7 +182,7 @@ export default function ProfilePage() {
     .map((word) => word[0]?.toUpperCase() ?? '')
     .join('');
 
-  const hasMediaChanges = Boolean(avatarFile || coverFile);
+  const hasMediaChanges = Boolean(avatarFile || coverFile || coverRemoved);
   const hasAnyChanges = isDirty || hasMediaChanges;
 
   function openUploadModal(target: Exclude<UploadTarget, null>) {
@@ -152,6 +214,7 @@ export default function ProfilePage() {
     } else if (uploadTarget === 'cover') {
       if (coverPreview?.startsWith('blob:')) URL.revokeObjectURL(coverPreview);
       setCoverFile(file);
+      setCoverRemoved(false);
       setCoverPreview(objectUrl);
       toast.success('Foto de portada lista para guardar');
     }
@@ -160,25 +223,77 @@ export default function ProfilePage() {
   }
 
   function handleDiscard() {
-    reset(defaultValues);
+    reset(loadedValues);
     if (avatarPreview?.startsWith('blob:')) URL.revokeObjectURL(avatarPreview);
     if (coverPreview?.startsWith('blob:')) URL.revokeObjectURL(coverPreview);
     setAvatarFile(null);
     setCoverFile(null);
-    setAvatarPreview(initialAvatarUrl);
-    setCoverPreview(initialCoverUrl);
+    setCoverRemoved(false);
+    setAvatarPreview(savedAvatarUrl);
+    setCoverPreview(savedCoverUrl);
   }
 
   async function onSubmit(values: ProfileFormValues) {
-    // Aquí conectarás la subida a Supabase Storage (avatarFile / coverFile)
-    // y el update en la tabla `profiles` con `values`
-    console.log('Guardando perfil:', { values, avatarFile, coverFile });
+    if (!user?.id) {
+      toast.error('No se encontró una sesión activa');
+      return;
+    }
 
-    await new Promise((resolve) => setTimeout(resolve, 600));
-    setAvatarFile(null);
-    setCoverFile(null);
-    reset(values);
-    toast.success('Perfil actualizado correctamente');
+    try {
+      let nextAvatarUrl = savedAvatarUrl;
+      let nextCoverUrl = coverRemoved ? null : savedCoverUrl;
+
+      if (avatarFile) {
+        nextAvatarUrl = await uploadProfileMedia(supabase, user.id, 'avatar', avatarFile);
+      }
+
+      if (coverFile) {
+        nextCoverUrl = await uploadProfileMedia(supabase, user.id, 'cover', coverFile);
+      }
+
+      const surnameParts = values.last_names.trim().split(/\s+/).filter(Boolean);
+      const paternalSurname = surnameParts[0] ?? '';
+      const maternalSurname = surnameParts.slice(1).join(' ') || null;
+      const cleanPhone = values.phone?.trim() || null;
+
+      const fullName = `${values.first_names.trim()} ${values.last_names.trim()}`.trim();
+      const updatedBy = [fullName, user.email].filter(Boolean).join('|');
+
+      const { error: updateError } = await supabase
+        .from('profiles')
+        .update({
+          first_names: values.first_names.trim(),
+          paternal_surname: paternalSurname,
+          maternal_surname: maternalSurname,
+          phone: cleanPhone,
+          avatar_url: nextAvatarUrl,
+          cover_url: nextCoverUrl,
+          updated_at: new Date().toISOString(),
+          updated_by: updatedBy,
+        })
+        .eq('id', user.id);
+
+      if (updateError) throw updateError;
+
+      if (avatarPreview?.startsWith('blob:')) URL.revokeObjectURL(avatarPreview);
+      if (coverPreview?.startsWith('blob:')) URL.revokeObjectURL(coverPreview);
+
+      setSavedAvatarUrl(nextAvatarUrl);
+      setSavedCoverUrl(nextCoverUrl);
+      setAvatarPreview(nextAvatarUrl);
+      setCoverPreview(nextCoverUrl);
+      setAvatarFile(null);
+      setCoverFile(null);
+      setCoverRemoved(false);
+      setLoadedValues(values);
+      reset(values);
+
+      toast.success('Perfil actualizado correctamente');
+      router.refresh();
+    } catch (error) {
+      console.error('Error al actualizar perfil:', error);
+      toast.error(error instanceof Error ? error.message : 'No se pudo actualizar el perfil');
+    }
   }
 
   return (
@@ -213,6 +328,7 @@ export default function ProfilePage() {
                     if (coverPreview.startsWith('blob:')) URL.revokeObjectURL(coverPreview);
                     setCoverFile(null);
                     setCoverPreview(null);
+                    if (savedCoverUrl) setCoverRemoved(true);
                   }}
                   aria-label="Quitar portada"
                   title="Quitar portada"
@@ -262,9 +378,7 @@ export default function ProfilePage() {
                 <h2 className="text-base font-semibold text-foreground sm:text-lg">
                   {displayName}
                 </h2>
-                <p className="text-xs text-muted-foreground sm:text-sm">
-                  {user?.email ?? 'galafloresangelemilio@gmail.com'}
-                </p>
+                <p className="text-xs text-muted-foreground sm:text-sm">{user?.email ?? ''}</p>
               </div>
             </div>
           </CardContent>
@@ -346,7 +460,7 @@ export default function ProfilePage() {
                 />
                 <Input
                   id="profile-email"
-                  value={user?.email ?? 'galafloresangelemilio@gmail.com'}
+                  value={user?.email ?? ''}
                   disabled
                   className="h-10 bg-muted/60 pl-9 text-sm"
                 />
@@ -373,7 +487,7 @@ export default function ProfilePage() {
                       type="tel"
                       disabled={isSubmitting}
                       aria-invalid={fieldState.invalid}
-                      placeholder="+51 999 999 999"
+                      placeholder="999999999"
                       className="h-10 pl-9 text-sm"
                     />
                   </div>
@@ -393,7 +507,7 @@ export default function ProfilePage() {
                 />
                 <Input
                   id="profile-role"
-                  value={user?.role ?? 'Super Admin'}
+                  value={user?.roleName ?? user?.role ?? 'Super Admin'}
                   disabled
                   className="h-10 bg-muted/60 pl-9 text-sm"
                 />
@@ -416,7 +530,7 @@ export default function ProfilePage() {
           <Button
             type="submit"
             className="h-10 w-full gap-1.5 text-sm sm:w-auto sm:px-6"
-            disabled={isSubmitting}
+            disabled={!hasAnyChanges || isSubmitting}
           >
             {isSubmitting ? (
               <>

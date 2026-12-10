@@ -61,7 +61,10 @@ import {
 } from '@tanstack/react-table';
 import { toast } from 'sonner';
 
+import { useUser } from '@/components/providers/user-provider';
+import { PermissionGate } from '@/components/shared/permission-gate';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { hasUserPermission } from '@/lib/permissions';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -158,6 +161,12 @@ interface CertificateRequestsCatalogProps {
 
 export function CertificateRequestsCatalog({ initialData }: CertificateRequestsCatalogProps) {
   const router = useRouter();
+  const { user: currentUser } = useUser();
+
+  const canCreate = hasUserPermission(currentUser, 'certificates', 'create');
+  const canApprove = hasUserPermission(currentUser, 'certificates', 'approve');
+  const canDelete = hasUserPermission(currentUser, 'certificates', 'delete');
+
   const [viewMode, setViewMode] = React.useState<'table' | 'cards'>('table');
   const [data, setData] = React.useState<CertificateRecord[]>(() => initialData);
   const [globalFilter, setGlobalFilter] = React.useState('');
@@ -180,7 +189,7 @@ export function CertificateRequestsCatalog({ initialData }: CertificateRequestsC
 
   const handleApprove = React.useCallback(
     async (cert: CertificateRecord) => {
-      if (!cert.id) return;
+      if (!cert.id || !canApprove) return;
       try {
         const newCode = await getNextCertificateCode();
         const res = await updateCertificate(cert.id, {
@@ -205,12 +214,12 @@ export function CertificateRequestsCatalog({ initialData }: CertificateRequestsC
         toast.error('Error al generar el código de certificado');
       }
     },
-    [router],
+    [canApprove, router],
   );
 
   const handleReject = React.useCallback(
     async (cert: CertificateRecord) => {
-      if (!cert.id) return;
+      if (!cert.id || !canApprove) return;
       const res = await updateCertificate(cert.id, { status: 'rejected' });
       if (res.success) {
         setData((prev) =>
@@ -222,12 +231,12 @@ export function CertificateRequestsCatalog({ initialData }: CertificateRequestsC
         toast.error(res.error || 'No se pudo rechazar la solicitud');
       }
     },
-    [router],
+    [canApprove, router],
   );
 
   const handleDelete = React.useCallback(
     async (cert: CertificateRecord) => {
-      if (!cert.id) return;
+      if (!cert.id || !canDelete) return;
       if (!confirm('¿Estás seguro de eliminar esta solicitud?')) return;
 
       const res = await deleteCertificate(cert.id);
@@ -239,7 +248,7 @@ export function CertificateRequestsCatalog({ initialData }: CertificateRequestsC
         toast.error(res.error || 'No se pudo eliminar la solicitud');
       }
     },
-    [router],
+    [canDelete, router],
   );
 
   const handleSendEmail = React.useCallback((cert: CertificateRecord) => {
@@ -427,7 +436,7 @@ export function CertificateRequestsCatalog({ initialData }: CertificateRequestsC
                             Ver PDF
                           </Link>
                         </DropdownMenuItem>
-                        {status === 'pending' && (
+                        {status === 'pending' && (canCreate || canApprove) && (
                           <DropdownMenuItem asChild>
                             <Link href={`/certificate-requests/${cert.id}/edit`}>
                               <IconEdit className="mr-2 size-4" stroke={1.75} />
@@ -438,7 +447,7 @@ export function CertificateRequestsCatalog({ initialData }: CertificateRequestsC
                       </>
                     )}
 
-                    {status === 'approved' && (
+                    {status === 'approved' && canApprove && (
                       <>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
@@ -451,30 +460,36 @@ export function CertificateRequestsCatalog({ initialData }: CertificateRequestsC
                       </>
                     )}
 
-                    {status === 'pending' && (
+                    {status === 'pending' && (canApprove || canDelete) && (
                       <>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem
-                          onClick={() => handleApprove(cert)}
-                          className="text-success focus:text-success"
-                        >
-                          <IconCheck className="mr-2 size-4" stroke={2} />
-                          Aprobar Solicitud
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() => handleReject(cert)}
-                          className="text-destructive focus:text-destructive"
-                        >
-                          <IconX className="mr-2 size-4" stroke={2} />
-                          Rechazar Solicitud
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() => handleDelete(cert)}
-                          className="text-destructive focus:text-destructive"
-                        >
-                          <IconTrash className="mr-2 size-4" stroke={1.75} />
-                          Eliminar
-                        </DropdownMenuItem>
+                        {canApprove && (
+                          <>
+                            <DropdownMenuItem
+                              onClick={() => handleApprove(cert)}
+                              className="text-success focus:text-success"
+                            >
+                              <IconCheck className="mr-2 size-4" stroke={2} />
+                              Aprobar Solicitud
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={() => handleReject(cert)}
+                              className="text-destructive focus:text-destructive"
+                            >
+                              <IconX className="mr-2 size-4" stroke={2} />
+                              Rechazar Solicitud
+                            </DropdownMenuItem>
+                          </>
+                        )}
+                        {canDelete && (
+                          <DropdownMenuItem
+                            onClick={() => handleDelete(cert)}
+                            className="text-destructive focus:text-destructive"
+                          >
+                            <IconTrash className="mr-2 size-4" stroke={1.75} />
+                            Eliminar
+                          </DropdownMenuItem>
+                        )}
                       </>
                     )}
                   </DropdownMenuContent>
@@ -485,7 +500,7 @@ export function CertificateRequestsCatalog({ initialData }: CertificateRequestsC
         },
       },
     ],
-    [handleApprove, handleDelete, handleReject, handleSendEmail],
+    [canApprove, canCreate, canDelete, handleApprove, handleDelete, handleReject, handleSendEmail],
   );
 
   const tableSortableId = React.useId();
@@ -605,12 +620,14 @@ export function CertificateRequestsCatalog({ initialData }: CertificateRequestsC
             </Button>
           </div>
 
-          <Button asChild size="sm" className="h-9 gap-1.5 px-3.5 text-xs sm:text-sm">
-            <Link href="/certificate-requests/create">
-              <IconPlus className="size-4" stroke={2} />
-              <span>Nueva Solicitud</span>
-            </Link>
-          </Button>
+          <PermissionGate module="certificates" action="create">
+            <Button asChild size="sm" className="h-9 gap-1.5 px-3.5 text-xs sm:text-sm">
+              <Link href="/certificate-requests/create">
+                <IconPlus className="size-4" stroke={2} />
+                <span>Nueva Solicitud</span>
+              </Link>
+            </Button>
+          </PermissionGate>
         </div>
       </div>
 
@@ -709,10 +726,10 @@ export function CertificateRequestsCatalog({ initialData }: CertificateRequestsC
                     selected={row.getIsSelected()}
                     onSelectChange={(checked) => row.toggleSelected(checked)}
                     onPreview={setPreviewCertificate}
-                    onApprove={handleApprove}
-                    onReject={handleReject}
-                    onDelete={handleDelete}
-                    onSendEmail={handleSendEmail}
+                    onApprove={canApprove ? handleApprove : undefined}
+                    onReject={canApprove ? handleReject : undefined}
+                    onDelete={canDelete ? handleDelete : undefined}
+                    onSendEmail={canApprove ? handleSendEmail : undefined}
                   />
                 );
               })}
@@ -827,8 +844,13 @@ function CertificateDetailDrawer({
   onOpenChange: (open: boolean) => void;
 }) {
   const isMobile = useIsMobile();
+  const { user: currentUser } = useUser();
 
   if (!certificate) return null;
+
+  const canEditPending =
+    hasUserPermission(currentUser, 'certificates', 'create') ||
+    hasUserPermission(currentUser, 'certificates', 'approve');
 
   const fullName =
     `${certificate.first_names} ${certificate.paternal_surname} ${certificate.maternal_surname || ''}`.trim();
@@ -915,7 +937,7 @@ function CertificateDetailDrawer({
         </div>
 
         <DrawerFooter className="flex-row gap-2">
-          {certificate.id && status === 'pending' && (
+          {certificate.id && status === 'pending' && canEditPending && (
             <Button asChild variant="secondary" className="flex-1">
               <Link href={`/certificate-requests/${certificate.id}/edit`}>
                 <IconEdit className="mr-2 size-4" stroke={2} />

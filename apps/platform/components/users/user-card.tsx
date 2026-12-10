@@ -20,6 +20,7 @@ import {
   IconTrash,
 } from '@tabler/icons-react';
 
+import { useUser } from '@/components/providers/user-provider';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
@@ -34,6 +35,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { ROLE_LABELS } from '@/constants/roles';
 import { STATUS_LABELS } from '@/constants/status';
+import { hasUserPermission } from '@/lib/permissions';
 import { cn } from '@/lib/utils';
 import { UserProfileRecord } from './user-form';
 
@@ -74,6 +76,10 @@ export function UserCard({
   onToggleStatus,
   onDelete,
 }: UserCardProps) {
+  const { user: currentUser } = useUser();
+  const canEdit = hasUserPermission(currentUser, 'users', 'edit');
+  const canSuspend = hasUserPermission(currentUser, 'users', 'suspend');
+
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: sortableId ?? user.id ?? user.document_number ?? '',
     disabled: !sortableId,
@@ -206,15 +212,15 @@ export function UserCard({
                 <IconEye className="mr-2 size-4" stroke={1.75} />
                 Vista rápida
               </DropdownMenuItem>
-              {user.id && (
+              {canEdit && user.id && (
                 <DropdownMenuItem asChild>
-                  <Link href={`/administration/users/${user.id}/edit`}>
+                  <Link href={`/users/${user.id}/edit`}>
                     <IconEdit className="mr-2 size-4" stroke={1.75} />
                     Editar
                   </Link>
                 </DropdownMenuItem>
               )}
-              {onToggleStatus && (
+              {canSuspend && onToggleStatus && (
                 <DropdownMenuItem onClick={() => onToggleStatus(user)}>
                   {statusInfo.state === 'active' ? (
                     <>
@@ -229,14 +235,18 @@ export function UserCard({
                   )}
                 </DropdownMenuItem>
               )}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                className="text-destructive focus:text-destructive"
-                onClick={() => onDelete?.(user)}
-              >
-                <IconTrash className="mr-2 size-4" stroke={1.75} />
-                Eliminar
-              </DropdownMenuItem>
+              {canSuspend && onDelete && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    className="text-destructive focus:text-destructive"
+                    onClick={() => onDelete(user)}
+                  >
+                    <IconTrash className="mr-2 size-4" stroke={1.75} />
+                    Eliminar
+                  </DropdownMenuItem>
+                </>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

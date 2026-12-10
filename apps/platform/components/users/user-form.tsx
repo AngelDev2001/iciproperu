@@ -37,9 +37,7 @@ import { UserFormValues } from '@/lib/validations/user';
 
 const userClientSchema = z
   .object({
-    role: z.enum(['superadmin', 'admin', 'promoter', 'teacher', 'student'], {
-      message: 'Campo obligatorio',
-    }),
+    role: z.string().min(1, 'Campo obligatorio'),
     status: z.enum(['active', 'inactive', 'suspended'], {
       message: 'Campo obligatorio',
     }),
@@ -65,7 +63,7 @@ const userClientSchema = z
       .trim()
       .min(1, 'Campo obligatorio')
       .length(9, 'Debe tener 9 dígitos')
-      .regex(/^[0-9]+$/, 'Solo se permiten números'),
+      .regex(/^9[0-9]{8}$/, 'Debe empezar con 9 y tener 9 dígitos'),
     department: z.string().min(1, 'Campo obligatorio'),
     province: z.string().min(1, 'Campo obligatorio'),
     district: z.string().min(1, 'Campo obligatorio'),
@@ -149,6 +147,7 @@ export interface UserProfileRecord {
 interface UserFormProps {
   mode?: 'create' | 'edit';
   initialData?: UserProfileRecord | null;
+  roles?: { slug: string; name: string }[];
   onSubmit: (values: UserFormValues) => void;
   isPending: boolean;
   onLookupDocument?: (documentNumber: string) => Promise<void>;
@@ -162,6 +161,7 @@ export function UserForm({
   isPending,
   onLookupDocument,
   isLookingUp = false,
+  roles,
 }: UserFormProps) {
   const router = useRouter();
   const isEdit = mode === 'edit';
@@ -675,11 +675,17 @@ export function UserForm({
                         <SelectValue placeholder="Selecciona un rol" />
                       </SelectTrigger>
                       <SelectContent position="popper">
-                        {Object.entries(ROLE_LABELS).map(([key, value]) => (
-                          <SelectItem key={key} value={key} className="text-sm">
-                            {value}
-                          </SelectItem>
-                        ))}
+                        {roles && roles.length > 0
+                          ? roles.map((r) => (
+                              <SelectItem key={r.slug} value={r.slug} className="text-sm">
+                                {r.name}
+                              </SelectItem>
+                            ))
+                          : Object.entries(ROLE_LABELS).map(([key, value]) => (
+                              <SelectItem key={key} value={key} className="text-sm">
+                                {value}
+                              </SelectItem>
+                            ))}
                       </SelectContent>
                     </Select>
                     {fieldState.invalid && <FieldError errors={[fieldState.error]} />}

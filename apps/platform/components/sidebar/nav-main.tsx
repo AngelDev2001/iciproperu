@@ -33,6 +33,14 @@ function normalizeText(text: string): string {
     .replace(/[\u0300-\u036f]/g, '');
 }
 
+function isItemRouteActive(item: NavItem, pathname: string): boolean {
+  if (item.url) {
+    if (item.url === '/') return pathname === '/';
+    if (pathname === item.url || pathname.startsWith(`${item.url}/`)) return true;
+  }
+  return item.items?.some((child) => isItemRouteActive(child, pathname)) ?? false;
+}
+
 function filterNavTree(items: NavItem[], query: string): NavItem[] {
   const normalizedQuery = normalizeText(query.trim());
   if (!normalizedQuery) return items;
@@ -140,6 +148,7 @@ export function NavMain({ items }: { items: NavItem[] }) {
 function NavMenuItem({ item, forceOpen = false }: { item: NavItem; forceOpen?: boolean }) {
   const pathname = usePathname();
   const hasSubItems = item.items && item.items.length > 0;
+  const hasActiveRoute = isItemRouteActive(item, pathname);
 
   if (!hasSubItems) {
     return (
@@ -155,7 +164,7 @@ function NavMenuItem({ item, forceOpen = false }: { item: NavItem; forceOpen?: b
   }
 
   return (
-    <Collapsible defaultOpen={forceOpen} asChild className="group/collapsible">
+    <Collapsible defaultOpen={forceOpen || hasActiveRoute} asChild className="group/collapsible">
       <SidebarMenuItem>
         <CollapsibleTrigger asChild>
           <SidebarMenuButton tooltip={item.title}>
@@ -187,6 +196,7 @@ function NavMenuItem({ item, forceOpen = false }: { item: NavItem; forceOpen?: b
 function NavSubItem({ item, forceOpen = false }: { item: NavItem; forceOpen?: boolean }) {
   const pathname = usePathname();
   const hasSubItems = item.items && item.items.length > 0;
+  const hasActiveRoute = isItemRouteActive(item, pathname);
 
   if (!hasSubItems) {
     return (
@@ -203,7 +213,7 @@ function NavSubItem({ item, forceOpen = false }: { item: NavItem; forceOpen?: bo
 
   return (
     <SidebarMenuSubItem>
-      <Collapsible defaultOpen={forceOpen} className="group/sub-collapsible">
+      <Collapsible defaultOpen={forceOpen || hasActiveRoute} className="group/sub-collapsible">
         <CollapsibleTrigger asChild>
           <SidebarMenuSubButton className="w-full cursor-pointer">
             <div className="flex w-full items-center gap-2.5">
