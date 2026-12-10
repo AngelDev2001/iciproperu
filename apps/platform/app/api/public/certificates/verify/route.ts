@@ -31,12 +31,27 @@ export async function GET(request: NextRequest) {
 
     const supabase = getSupabaseAdmin();
 
-    // Ajusta los nombres de columna si en tu tabla certificate_requests varían ligeramente
+    // 1. Buscar si el DNI/documento existe en profiles para obtener sus user_id
+    const { data: matchingProfiles } = await supabase
+      .from('profiles')
+      .select('id, first_names, paternal_surname, maternal_surname, document_number')
+      .ilike('document_number', rawQuery);
+
+    const profileIds = (matchingProfiles ?? []).map((p) => p.id);
+
+    // 2. Construir condiciones de búsqueda en certificate_requests
+    const orFilters = [`certificate_code.ilike.${rawQuery}`, `document_number.ilike.${rawQuery}`];
+
+    if (profileIds.length > 0) {
+      orFilters.push(`user_id.in.(${profileIds.join(',')})`);
+    }
+
     const { data, error } = await supabase
       .from('certificate_requests')
       .select(
         `
         id,
+        user_id,
         certificate_code,
         student_name,
         document_number,
@@ -48,20 +63,30 @@ export async function GET(request: NextRequest) {
         status,
         courses (
           title
+        ),
+        profiles (
+          first_names,
+          paternal_surname,
+          maternal_surname,
+          document_number
         )
       `,
       )
       .neq('is_deleted', true)
-      .eq('status', 'approved')
-      .or(`certificate_code.ilike.${rawQuery},document_number.eq.${rawQuery}`)
-      .order('issued_at', { ascending: false })
+      .in('status', ['approved', 'issued'])
+      .or(orFilters.join(','))
+      .order('issued_at', { ascending: false, nullsFirst: false })
       .limit(1)
       .maybeSingle();
 
     if (error) {
       console.error('Error consultando certificado:', error);
       return jsonWithCors(
-        { success: false, error: 'Error al consultar el registro académico' },
+        {
+          success: false,
+          error: 'Error al consultar el registro académico',
+          details: error.message,
+        },
         { status: 500 },
       );
     }
@@ -71,14 +96,19 @@ export async function GET(request: NextRequest) {
     }
 
     const courseRelation = Array.isArray(data.courses) ? data.courses[0] : data.courses;
+    const profileRelation = Array.isArray(data.profiles) ? data.profiles[0] : data.profiles;
+
+    const fullNameFromProfile = profileRelation
+      ? `${profileRelation.first_names || ''} ${profileRelation.paternal_surname || ''} ${profileRelation.maternal_surname || ''}`.trim()
+      : '';
 
     return jsonWithCors({
       success: true,
       found: true,
       data: {
         code: data.certificate_code,
-        studentName: (data.student_name || '').toUpperCase(),
-        dni: data.document_number,
+        studentName: (data.student_name || fullNameFromProfile || 'PARTICIPANTE').toUpperCase(),
+        dni: data.document_number || profileRelation?.document_number || rawQuery,
         programTitle: courseRelation?.title || 'Programa de Especialización',
         programType: data.program_type || 'Certificado de Especialización',
         hours: data.hours ? `${data.hours} horas lectivas` : '120 horas lectivas',
