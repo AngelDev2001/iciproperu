@@ -37,6 +37,52 @@ function SnowflakeSVG({ size }: { size: number }) {
   );
 }
 
+/** Definiciones globales de filtros y degradados 3D (siempre montadas para móvil y desktop) */
+function SharedChristmasDefs() {
+  return (
+    <svg width="0" height="0" className="absolute pointer-events-none" aria-hidden="true">
+      <defs>
+        <filter id="garlandShadow" x="-15%" y="-15%" width="135%" height="135%">
+          <feDropShadow dx="0" dy="5" stdDeviation="4.5" floodColor="#021810" floodOpacity="0.65" />
+        </filter>
+        <filter id="ornamentShadow" x="-25%" y="-25%" width="150%" height="150%">
+          <feDropShadow dx="1" dy="3" stdDeviation="2.2" floodColor="#000000" floodOpacity="0.45" />
+        </filter>
+
+        <linearGradient id="goldBellBody" x1="0%" y1="0%" x2="100%" y2="20%">
+          <stop offset="0%" stopColor="#B45309" />
+          <stop offset="28%" stopColor="#FEF08A" />
+          <stop offset="52%" stopColor="#F59E0B" />
+          <stop offset="82%" stopColor="#92400E" />
+          <stop offset="100%" stopColor="#FDE047" />
+        </linearGradient>
+
+        <radialGradient id="redBauble3D" cx="32%" cy="28%" r="72%">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="14%" stopColor="#FCA5A5" />
+          <stop offset="48%" stopColor="#DC2626" />
+          <stop offset="85%" stopColor="#7F1D1D" />
+          <stop offset="100%" stopColor="#450A0A" />
+        </radialGradient>
+
+        <radialGradient id="goldBauble3D" cx="32%" cy="28%" r="72%">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="16%" stopColor="#FEF9C3" />
+          <stop offset="50%" stopColor="#F59E0B" />
+          <stop offset="85%" stopColor="#92400E" />
+          <stop offset="100%" stopColor="#451A03" />
+        </radialGradient>
+
+        <linearGradient id="velvetRibbon" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#EF4444" />
+          <stop offset="50%" stopColor="#B91C1C" />
+          <stop offset="100%" stopColor="#7F1D1D" />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+}
+
 /** Genera agujas de pino densas y orgánicas para una ramita realista */
 function PineSprig({
   x,
@@ -100,7 +146,7 @@ function PineSprig({
   );
 }
 
-/** Ramillete de esquina realista con sombra, campanas 3D, acebo y esferas con reflejo */
+/** Ramillete de esquina realista con sombra, campanas 3D, acebo y esferas con reflejo (solo md+) */
 function LushCornerGarlandSVG({ flip = false }: { flip?: boolean }) {
   const topSprigs = Array.from({ length: 34 }, (_, i) => {
     const t = i / 33;
@@ -131,46 +177,6 @@ function LushCornerGarlandSVG({ flip = false }: { flip?: boolean }) {
       xmlns="http://www.w3.org/2000/svg"
       className={flip ? '-scale-x-100' : ''}
     >
-      <defs>
-        <filter id="garlandShadow" x="-15%" y="-15%" width="135%" height="135%">
-          <feDropShadow dx="0" dy="5" stdDeviation="4.5" floodColor="#021810" floodOpacity="0.65" />
-        </filter>
-        <filter id="ornamentShadow" x="-25%" y="-25%" width="150%" height="150%">
-          <feDropShadow dx="1" dy="3" stdDeviation="2.2" floodColor="#000000" floodOpacity="0.45" />
-        </filter>
-
-        {/* Gradientes metálicos y cristalinos */}
-        <linearGradient id="goldBellBody" x1="0%" y1="0%" x2="100%" y2="20%">
-          <stop offset="0%" stopColor="#B45309" />
-          <stop offset="28%" stopColor="#FEF08A" />
-          <stop offset="52%" stopColor="#F59E0B" />
-          <stop offset="82%" stopColor="#92400E" />
-          <stop offset="100%" stopColor="#FDE047" />
-        </linearGradient>
-
-        <radialGradient id="redBauble3D" cx="32%" cy="28%" r="72%">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="14%" stopColor="#FCA5A5" />
-          <stop offset="48%" stopColor="#DC2626" />
-          <stop offset="85%" stopColor="#7F1D1D" />
-          <stop offset="100%" stopColor="#450A0A" />
-        </radialGradient>
-
-        <radialGradient id="goldBauble3D" cx="32%" cy="28%" r="72%">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="16%" stopColor="#FEF9C3" />
-          <stop offset="50%" stopColor="#F59E0B" />
-          <stop offset="85%" stopColor="#92400E" />
-          <stop offset="100%" stopColor="#451A03" />
-        </radialGradient>
-
-        <linearGradient id="velvetRibbon" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#EF4444" />
-          <stop offset="50%" stopColor="#B91C1C" />
-          <stop offset="100%" stopColor="#7F1D1D" />
-        </linearGradient>
-      </defs>
-
       <g filter="url(#garlandShadow)">
         {/* Ramas leñosas centrales */}
         <path d="M10 13 Q135 26 268 11" stroke="#291509" strokeWidth="7" strokeLinecap="round" />
@@ -224,9 +230,7 @@ function LushCornerGarlandSVG({ flip = false }: { flip?: boolean }) {
               stroke="#052E16"
               strokeWidth="0.7"
             />
-            {/* Nervadura central */}
             <path d="M-19 0 L19 0" stroke="#4ADE80" strokeWidth="0.6" strokeOpacity="0.6" />
-            {/* Bayas 3D */}
             <circle cx="-3" cy="1.2" r="3.4" fill="url(#redBauble3D)" />
             <circle cx="3.2" cy="1.5" r="3.4" fill="url(#redBauble3D)" />
             <circle cx="0" cy="-2.8" r="3.4" fill="url(#redBauble3D)" />
@@ -256,7 +260,6 @@ function LushCornerGarlandSVG({ flip = false }: { flip?: boolean }) {
 
         {/* === CAMPANAS METÁLICAS CON LAZO DE TERCIOPELO === */}
         <g transform="translate(15, 15)" filter="url(#ornamentShadow)">
-          {/* Campana trasera */}
           <g transform="translate(29, 12) rotate(-20)">
             <path
               d="M0 3 C-9 3 -12 16 -16 25 L16 25 C12 16 9 3 0 3 Z"
@@ -268,7 +271,6 @@ function LushCornerGarlandSVG({ flip = false }: { flip?: boolean }) {
             <circle cx="0" cy="27" r="3.4" fill="#FDE047" />
           </g>
 
-          {/* Campana principal */}
           <g transform="translate(15, 18) rotate(14)">
             <path
               d="M0 3 C-10 3 -14 18 -18 28 L18 28 C14 18 10 3 0 3 Z"
@@ -276,13 +278,11 @@ function LushCornerGarlandSVG({ flip = false }: { flip?: boolean }) {
               stroke="#78350F"
               strokeWidth="0.8"
             />
-            {/* Línea decorativa grabada en la campana */}
             <path d="M-13 21 Q0 23 13 21" stroke="#92400E" strokeWidth="1" fill="none" />
             <ellipse cx="0" cy="28" rx="18" ry="4.2" fill="#78350F" />
             <circle cx="0" cy="30.5" r="3.8" fill="#FEF08A" />
           </g>
 
-          {/* Lazo de terciopelo rojo con pliegues */}
           <path
             d="M19 14 C6 0 -6 7 3 19 C9 22 15 18 19 14 Z"
             fill="url(#velvetRibbon)"
@@ -311,7 +311,6 @@ function LushCornerGarlandSVG({ flip = false }: { flip?: boolean }) {
             fill="none"
           />
 
-          {/* Cintas colgantes con corte en V */}
           <path
             d="M18 16 L7 40 L12 37 L15 41 L20 18 Z"
             fill="#991B1B"
@@ -325,7 +324,6 @@ function LushCornerGarlandSVG({ flip = false }: { flip?: boolean }) {
             strokeWidth="0.6"
           />
 
-          {/* Nudo central */}
           <rect
             x="16.5"
             y="10"
@@ -364,15 +362,12 @@ function CenterGarlandSegmentSVG() {
       className="shrink-0"
     >
       <g filter="url(#garlandShadow)">
-        {/* Tallo central */}
         <path d="M0 11 Q200 23 400 11" stroke="#291509" strokeWidth="6" strokeLinecap="round" />
 
-        {/* Agujas de pino densas */}
         {needles.map((n, idx) => (
           <PineSprig key={idx} x={n.x} y={n.y} angle={n.angle} scale={n.scale} />
         ))}
 
-        {/* Cuentas doradas entrelazadas */}
         <path
           d="M0 13 Q100 30 200 17 Q300 30 400 13"
           stroke="#FBBF24"
@@ -381,7 +376,6 @@ function CenterGarlandSegmentSVG() {
           strokeLinecap="round"
         />
 
-        {/* Campana metálica central */}
         <g transform="translate(200, 14)" filter="url(#ornamentShadow)">
           <path
             d="M0 2 C-8 2 -11 14 -15 22 L15 22 C11 14 8 2 0 2 Z"
@@ -394,7 +388,6 @@ function CenterGarlandSegmentSVG() {
           <path d="M-2 2 C-7 -3 -11 0 -5 4 Z M2 2 C7 -3 11 0 5 4 Z" fill="url(#velvetRibbon)" />
         </g>
 
-        {/* Esferas 3D */}
         {[
           { cx: 74, cy: 19, r: 8, grad: 'url(#redBauble3D)' },
           { cx: 138, cy: 22, r: 7.5, grad: 'url(#goldBauble3D)' },
@@ -431,19 +424,16 @@ function FestiveCornerSceneSVG() {
     >
       <ellipse cx="62" cy="87" rx="52" ry="4" fill="#0F172A" fillOpacity="0.22" />
 
-      {/* === ÁRBOL DE NAVIDAD === */}
       <rect x="29" y="74" width="8" height="12" rx="1.5" fill="#78350F" />
       <path d="M33 42L10 75H56L33 42Z" fill="#065F46" />
       <path d="M33 27L14 55H52L33 27Z" fill="#047857" />
       <path d="M33 14L19 37H47L33 14Z" fill="#059669" />
 
-      {/* Estrella dorada */}
       <path
         d="M33 4L35.2 9.5L41 10L36.6 13.8L38 19.5L33 16.4L28 19.5L29.4 13.8L25 10L30.8 9.5L33 4Z"
         fill="#FBBF24"
       />
 
-      {/* Esferas del árbol */}
       <circle cx="27" cy="33" r="2.2" fill="#EF4444" />
       <circle cx="39" cy="31" r="2.2" fill="#FDE047" />
       <circle cx="23" cy="50" r="2.5" fill="#FDE047" />
@@ -453,7 +443,6 @@ function FestiveCornerSceneSVG() {
       <circle cx="33" cy="65" r="2.6" fill="#FDE047" />
       <circle cx="45" cy="69" r="2.6" fill="#EF4444" />
 
-      {/* === REGALO NAVIDEÑO === */}
       <rect x="48" y="72" width="16" height="14" rx="2" fill="#DC2626" />
       <rect x="54.5" y="72" width="3" height="14" fill="#FBBF24" />
       <rect x="48" y="77.5" width="16" height="3" fill="#FBBF24" />
@@ -463,7 +452,6 @@ function FestiveCornerSceneSVG() {
         strokeWidth="1.8"
       />
 
-      {/* === MUÑECO DE NIEVE CON GORRO DE PAPÁ NOEL === */}
       <path d="M72 60L62 53M65 55L63 50" stroke="#78350F" strokeWidth="1.8" strokeLinecap="round" />
       <path
         d="M102 60L112 53M109 55L111 50"
@@ -623,12 +611,14 @@ export function ChristmasDecorations() {
           aria-hidden="true"
           className="pointer-events-none fixed inset-0 z-40 overflow-hidden select-none"
         >
-          {/* Sombra ambiental suave bajo el borde del header para dar relieve */}
-          <div className="fixed top-[108px] sm:top-[120px] left-0 right-0 h-8 bg-gradient-to-b from-black/25 to-transparent" />
+          <SharedChristmasDefs />
 
-          {/* Guirnalda frondosa continua justo debajo del Header */}
+          {/* Sombra ambiental suave bajo el borde del header */}
+          <div className="fixed top-[108px] sm:top-[120px] left-0 right-0 h-5 md:h-8 bg-gradient-to-b from-black/25 to-transparent" />
+
+          {/* Guirnalda frondosa continua: más delgada en móvil y tamaño completo en desktop */}
           <div className="fixed top-[108px] sm:top-[120px] left-0 right-0 flex justify-center overflow-hidden">
-            <div className="flex items-start">
+            <div className="flex items-start scale-x-[0.74] scale-y-[0.65] origin-top md:scale-100">
               <CenterGarlandSegmentSVG />
               <CenterGarlandSegmentSVG />
               <CenterGarlandSegmentSVG />
@@ -637,7 +627,7 @@ export function ChristmasDecorations() {
             </div>
           </div>
 
-          {/* Esquinas frondosas con campanas doradas, lazo rojo y caída lateral */}
+          {/* Esquinas frondosas con campanas doradas (solo md+ para evitar solapamiento en móvil) */}
           <div className="fixed top-[108px] sm:top-[120px] left-0 right-0 hidden md:flex justify-between w-full">
             <LushCornerGarlandSVG />
             <LushCornerGarlandSVG flip />
@@ -686,7 +676,7 @@ export function ChristmasDecorations() {
           onClick={() => setEnabled((prev) => !prev)}
           title={enabled ? 'Ocultar decoración navideña' : 'Mostrar decoración navideña'}
           aria-label={enabled ? 'Ocultar decoración navideña' : 'Mostrar decoración navideña'}
-          className="flex items-center gap-1.5 rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-emerald-950 shadow-lg ring-1 ring-emerald-900/15 backdrop-blur-sm transition hover:bg-emerald-50"
+          className="flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 sm:px-3.5 sm:py-1.5 text-[11px] sm:text-xs font-semibold text-emerald-950 shadow-lg ring-1 ring-emerald-900/15 backdrop-blur-sm transition hover:bg-emerald-50"
         >
           <span className="text-sm leading-none">{enabled ? '🎄' : '❄️'}</span>
           <span>{enabled ? 'Modo festivo' : 'Activar Navidad'}</span>
