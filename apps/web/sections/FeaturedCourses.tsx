@@ -49,7 +49,7 @@ function mapApiCourseToItem(course: ApiCourse): CourseItem {
     description:
       course.description?.trim() ||
       'Programa especializado con enfoque práctico y certificación institucional verificable.',
-    category: MODALITY_LABELS[course.modality] || 'Especialización',
+    category: course.category?.name || MODALITY_LABELS[course.modality],
     duration: modulesCount > 0 ? `${modulesCount} módulos` : 'Acceso inmediato',
     rating: '5.0',
     href: `/cursos/${slug}`,

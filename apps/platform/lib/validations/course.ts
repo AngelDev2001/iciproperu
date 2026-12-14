@@ -15,7 +15,8 @@ export const courseSchema = z.object({
     id: z.string().uuid().optional(),
     title: z.string().min(1),
     description: z.string().optional(),
-    course_code: z.string().min(3),
+    course_code: z.string().trim().optional().nullable(),
+    category_id: z.string().uuid('Selecciona una categoría válida').nullable().optional(),
     image_url: z.any().optional().nullable(),
     modality: courseModalityEnum,
     modules: z.array(z.object({

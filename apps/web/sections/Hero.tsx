@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import {
   IconArrowRight,
+  IconBook2,
   IconBriefcase,
   IconCertificate,
   IconCircleCheckFilled,
@@ -21,60 +22,126 @@ import {
 } from '@tabler/icons-react';
 import { ContentWidth } from '@/components/ContentWidth';
 
-const academicAreas = [
+interface ApiCategory {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  coursesCount: number;
+}
+
+interface AcademicAreaItem {
+  id: string;
+  title: string;
+  coursesCount: string;
+  href: string;
+  icon: React.ComponentType<{ className?: string; stroke?: number }>;
+}
+
+const PLATFORM_URL = (
+  process.env.NEXT_PUBLIC_PLATFORM_URL || 'https://platform.iciproperu.com'
+).replace(/\/$/, '');
+
+function getCategoryIcon(name: string) {
+  const normalized = name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
+  if (
+    normalized.includes('criminal') ||
+    normalized.includes('perit') ||
+    normalized.includes('forense')
+  ) {
+    return IconFingerprint;
+  }
+  if (
+    normalized.includes('informat') ||
+    normalized.includes('comput') ||
+    normalized.includes('ofimat') ||
+    normalized.includes('tecnolog')
+  ) {
+    return IconDeviceLaptop;
+  }
+  if (
+    normalized.includes('seguridad') ||
+    normalized.includes('inteligencia') ||
+    normalized.includes('gerencia')
+  ) {
+    return IconShieldCheck;
+  }
+  if (
+    normalized.includes('psicolog') ||
+    normalized.includes('violencia') ||
+    normalized.includes('familia')
+  ) {
+    return IconHeartHandshake;
+  }
+  if (
+    normalized.includes('juridic') ||
+    normalized.includes('derecho') ||
+    normalized.includes('legal')
+  ) {
+    return IconScale;
+  }
+  if (
+    normalized.includes('administra') ||
+    normalized.includes('gestion') ||
+    normalized.includes('contab')
+  ) {
+    return IconBriefcase;
+  }
+  if (normalized.includes('idioma') || normalized.includes('ingles')) {
+    return IconLanguage;
+  }
+  if (
+    normalized.includes('bioseguridad') ||
+    normalized.includes('salud') ||
+    normalized.includes('medic')
+  ) {
+    return IconStethoscope;
+  }
+  if (normalized.includes('logist') || normalized.includes('operacion')) {
+    return IconPackage;
+  }
+  return IconBook2;
+}
+
+const FALLBACK_AREAS: AcademicAreaItem[] = [
   {
+    id: 'criminalistica',
     title: 'Criminalísticos, Auditorías, Peritos, Peritajes e Investigación Criminal',
-    coursesCount: '12 Programas',
-    href: '/cursos?area=criminalistica',
+    coursesCount: 'Programas activos',
+    href: '/cursos',
     icon: IconFingerprint,
   },
   {
+    id: 'informatica',
     title: 'Informáticos, Computación, Ofimática y Tecnologías',
-    coursesCount: '14 Programas',
-    href: '/cursos?area=informatica-tecnologia',
+    coursesCount: 'Programas activos',
+    href: '/cursos',
     icon: IconDeviceLaptop,
   },
   {
+    id: 'seguridad',
     title: 'Seguridad, Inteligencia, Planes, Gerencia, Jefatura y Supervisión',
-    coursesCount: '11 Programas',
-    href: '/cursos?area=seguridad-gerencia',
+    coursesCount: 'Programas activos',
+    href: '/cursos',
     icon: IconShieldCheck,
   },
   {
-    title: 'Psicológicos y Violencia Familiar',
-    coursesCount: '9 Programas',
-    href: '/cursos?area=psicologia-familia',
-    icon: IconHeartHandshake,
-  },
-  {
-    title: 'Jurídico',
-    coursesCount: '15 Programas',
-    href: '/cursos?area=juridico',
+    id: 'juridico',
+    title: 'Jurídico y Derecho',
+    coursesCount: 'Programas activos',
+    href: '/cursos',
     icon: IconScale,
   },
   {
-    title: 'Administración',
-    coursesCount: '13 Programas',
-    href: '/cursos?area=administracion',
+    id: 'administracion',
+    title: 'Administración y Gestión Pública',
+    coursesCount: 'Programas activos',
+    href: '/cursos',
     icon: IconBriefcase,
-  },
-  {
-    title: 'Idiomas',
-    coursesCount: '6 Programas',
-    href: '/cursos?area=idiomas',
-    icon: IconLanguage,
-  },
-  {
-    title: 'Bioseguridad, Salud Pública y Familia',
-    coursesCount: '10 Programas',
-    href: '/cursos?area=bioseguridad-salud',
-    icon: IconStethoscope,
-  },
-  {
-    title: 'Operaciones Logísticas',
-    coursesCount: '8 Programas',
-    href: '/cursos?area=operaciones-logisticas',
-    icon: IconPackage,
   },
 ];
 
@@ -84,7 +151,7 @@ const highlights = [
   'Acceso 24/7 al Aula Virtual',
 ];
 
-function AreaCard({ area }: { area: (typeof academicAreas)[number] }) {
+function AreaCard({ area }: { area: AcademicAreaItem }) {
   const Icon = area.icon;
   return (
     <Link
@@ -112,21 +179,62 @@ function AreaCard({ area }: { area: (typeof academicAreas)[number] }) {
 export function Hero() {
   const router = useRouter();
   const [certificateCode, setCertificateCode] = useState('');
+  const [areas, setAreas] = useState<AcademicAreaItem[]>(FALLBACK_AREAS);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isResetting, setIsResetting] = useState(false);
 
-  // Avance automático card por card hacia la izquierda en todas las vistas
   useEffect(() => {
+    let isMounted = true;
+
+    async function loadCategories() {
+      try {
+        const res = await fetch(`${PLATFORM_URL}/api/public/categories`, {
+          cache: 'no-store',
+        });
+        const json = await res.json();
+
+        if (
+          isMounted &&
+          res.ok &&
+          json.success &&
+          Array.isArray(json.data) &&
+          json.data.length > 0
+        ) {
+          const mapped: AcademicAreaItem[] = json.data.map((cat: ApiCategory) => ({
+            id: cat.id,
+            title: cat.name,
+            coursesCount: cat.coursesCount === 1 ? '1 Programa' : `${cat.coursesCount} Programas`,
+            href: `/cursos?area=${encodeURIComponent(cat.slug)}`,
+            icon: getCategoryIcon(cat.name),
+          }));
+
+          setAreas(mapped);
+          setActiveIndex(0);
+        }
+      } catch (error) {
+        console.error('Error al cargar áreas académicas:', error);
+      }
+    }
+
+    loadCategories();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (areas.length <= 1) return;
+
     const timer = setInterval(() => {
       setIsResetting(false);
       setActiveIndex((prev) => prev + 1);
     }, 3000);
 
     return () => clearInterval(timer);
-  }, []);
+  }, [areas.length]);
 
   const handleCarouselComplete = () => {
-    if (activeIndex >= academicAreas.length) {
+    if (activeIndex >= areas.length) {
       setIsResetting(true);
       setActiveIndex(0);
     }
@@ -142,14 +250,11 @@ export function Hero() {
     router.push(`/verificar-certificado?codigo=${encodeURIComponent(query)}`);
   };
 
-  // Duplicamos la lista para permitir el bucle continuo al llegar al final
-  const loopedAreas = [...academicAreas, ...academicAreas];
+  const loopedAreas = areas.length > 1 ? [...areas, ...areas] : areas;
 
   return (
     <section className="relative w-full bg-background pb-12 lg:pb-16">
-      {/* Contenedor Principal con Degradado Oscuro Vivo */}
       <div className="relative overflow-hidden bg-gradient-to-br from-[#061c13] via-[#0d3b28] to-[#08291c] pt-12 pb-32 sm:pt-16 sm:pb-40 lg:pt-20 lg:pb-48">
-        {/* Textura sutil + Iluminación ambiental para dar vida al fondo oscuro */}
         <div className="pointer-events-none absolute inset-0 select-none">
           <div className="absolute inset-0 bg-[radial-gradient(#34d399_1px,transparent_1px)] [background-size:28px_28px] opacity-[0.06]" />
           <div className="absolute -top-24 left-1/2 h-[380px] w-[640px] -translate-x-1/2 rounded-full bg-emerald-400/20 blur-[120px]" />
@@ -157,10 +262,8 @@ export function Hero() {
           <div className="absolute top-16 right-[10%] h-72 w-72 rounded-full bg-amber-300/10 blur-[110px]" />
         </div>
 
-        {/* Estudiantes laterales (Desktop) - Posicionados más arriba */}
         <ContentWidth className="relative z-10">
           <div className="relative mx-auto max-w-6xl">
-            {/* Estudiante Izquierda */}
             <motion.div
               initial={{ opacity: 0, x: -35 }}
               animate={{ opacity: 1, x: 0 }}
@@ -176,7 +279,6 @@ export function Hero() {
               />
             </motion.div>
 
-            {/* Estudiante Derecha */}
             <motion.div
               initial={{ opacity: 0, x: 35 }}
               animate={{ opacity: 1, x: 0 }}
@@ -192,7 +294,6 @@ export function Hero() {
               />
             </motion.div>
 
-            {/* Contenido Central */}
             <div className="relative z-20 mx-auto flex max-w-2xl flex-col items-center text-center px-3 sm:px-2">
               <motion.span
                 initial={{ opacity: 0, y: -10 }}
@@ -213,7 +314,6 @@ export function Hero() {
                 <span className="text-emerald-300">líderes de la industria</span>
               </motion.h1>
 
-              {/* 3 Pilares con check */}
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -228,7 +328,6 @@ export function Hero() {
                 ))}
               </motion.div>
 
-              {/* Píldora Blanca: Verificador Rápido (compacta en móvil y desktop) */}
               <motion.form
                 onSubmit={handleVerifySubmit}
                 initial={{ opacity: 0, y: 14 }}
@@ -260,7 +359,6 @@ export function Hero() {
                 </button>
               </motion.form>
 
-              {/* Enlace secundario debajo de la píldora */}
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -280,7 +378,6 @@ export function Hero() {
           </div>
         </ContentWidth>
 
-        {/* Curva blanca inferior */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden leading-none">
           <svg
             viewBox="0 0 1440 90"
@@ -294,7 +391,7 @@ export function Hero() {
         </div>
       </div>
 
-      {/* Tarjetas de Áreas Académicas: Carrusel Infinito Card por Card en todas las vistas */}
+      {/* Carrusel de Áreas Académicas */}
       <div className="relative z-20 -mt-20 sm:-mt-24 lg:-mt-32">
         <div className="mx-auto max-w-6xl overflow-hidden px-4 lg:px-0 py-3">
           <motion.div
@@ -305,7 +402,7 @@ export function Hero() {
           >
             {loopedAreas.map((area, idx) => (
               <div
-                key={`${area.title}-${idx}`}
+                key={`${area.id}-${idx}`}
                 className="w-[192px] sm:w-[216px] lg:w-[214.4px] shrink-0 mr-3.5 sm:mr-4 lg:mr-5"
               >
                 <AreaCard area={area} />

@@ -21,9 +21,15 @@ export async function GET(request: NextRequest) {
         title,
         description,
         course_code,
+        category_id,
         image_url,
         modality,
         created_at,
+        category:course_categories (
+          id,
+          name,
+          slug
+        ),
         modules:course_modules (
           title,
           order

@@ -31,7 +31,7 @@ export async function saveCourse(values: any) {
   const supabase = await createClient();
 
   try {
-    const { image_url, modules, ...rest } = values;
+    const { image_url, modules, course_code: _ignoredCode, ...rest } = values;
     let finalImageUrl = image_url;
 
     const isFile =
@@ -49,6 +49,8 @@ export async function saveCourse(values: any) {
       image_url: finalImageUrl,
     });
 
+    const { modules: _validatedModules, course_code: _code, ...coursePayload } = validated;
+
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -61,8 +63,9 @@ export async function saveCourse(values: any) {
       .from('courses')
       .insert([
         {
-          ...rest,
-          image_url: finalImageUrl,
+          ...coursePayload,
+          category_id: coursePayload.category_id || null,
+          image_url: finalImageUrl ?? null,
           ...auditData,
         },
       ])
@@ -89,7 +92,7 @@ export async function saveCourse(values: any) {
       }
     }
 
-    revalidatePath('/administration/courses');
+    revalidatePath('/courses');
     return { success: true, id: newCourse.id };
   } catch (error: any) {
     console.error('SERVER ERROR (saveCourse):', error);
@@ -101,7 +104,7 @@ export async function updateCourse(courseId: string, values: any) {
   const supabase = await createClient();
 
   try {
-    const { image_url, modules, ...rest } = values;
+    const { image_url, modules, course_code: _ignoredCode, ...rest } = values;
     let finalImageUrl = image_url;
 
     const isFile =
@@ -119,7 +122,7 @@ export async function updateCourse(courseId: string, values: any) {
       image_url: finalImageUrl,
     });
 
-    const { modules: validatedModules, ...courseData } = validated;
+    const { modules: validatedModules, course_code: _code, ...courseData } = validated;
 
     const {
       data: { user },
@@ -133,6 +136,7 @@ export async function updateCourse(courseId: string, values: any) {
       .from('courses')
       .update({
         ...courseData,
+        category_id: courseData.category_id ?? null,
         image_url: finalImageUrl ?? null,
         ...auditUpdate,
       })
@@ -157,8 +161,8 @@ export async function updateCourse(courseId: string, values: any) {
       if (modulesError) throw modulesError;
     }
 
-    revalidatePath('/administration/courses');
-    revalidatePath(`/administration/courses/${courseId}/edit`);
+    revalidatePath('/courses');
+    revalidatePath(`/courses/${courseId}/edit`);
     return { success: true };
   } catch (error: any) {
     console.error('SERVER ERROR (updateCourse):', error);
@@ -186,7 +190,7 @@ export async function softDeleteCourse(courseId: string) {
 
     if (error) throw error;
 
-    revalidatePath('/administration/courses');
+    revalidatePath('/courses');
     return { success: true };
   } catch (error: any) {
     return { success: false, error: error.message };
@@ -198,7 +202,7 @@ export async function setStatusCourse(courseId: string, status: string) {
 
   const { error } = await supabase.from('courses').update({ status }).eq('id', courseId);
 
-  if (!error) revalidatePath('/administration/courses');
+  if (!error) revalidatePath('/courses');
   return { error };
 }
 
@@ -243,11 +247,17 @@ export async function getCourses() {
       title,
       description,
       course_code,
+      category_id,
       image_url,
       modality,
       status,
       internal_observations,
       created_at,
+      category:course_categories (
+        id,
+        name,
+        slug
+      ),
       modules:course_modules (
         title,
         order
@@ -277,10 +287,16 @@ export async function getCourseById(courseId: string) {
       title,
       description,
       course_code,
+      category_id,
       image_url,
       modality,
       status,
       internal_observations,
+      category:course_categories (
+        id,
+        name,
+        slug
+      ),
       modules:course_modules (
         title,
         order

@@ -30,14 +30,26 @@ import { FileUpload } from '@/components/shared';
 import { Course, courseSchema } from '@/lib/validations/course';
 import { isRequired } from '@/lib/form-utils';
 
+export interface CategoryOption {
+  id: string;
+  name: string;
+}
+
 interface CourseFormProps {
   mode?: 'create' | 'edit';
   initialData?: Partial<Course>;
+  categories?: CategoryOption[];
   onSubmit: (values: Course) => void;
   isPending: boolean;
 }
 
-export function CourseForm({ mode = 'create', initialData, onSubmit, isPending }: CourseFormProps) {
+export function CourseForm({
+  mode = 'create',
+  initialData,
+  categories = [],
+  onSubmit,
+  isPending,
+}: CourseFormProps) {
   const router = useRouter();
   const isEdit = mode === 'edit';
 
@@ -46,6 +58,7 @@ export function CourseForm({ mode = 'create', initialData, onSubmit, isPending }
     defaultValues: {
       title: initialData?.title ?? '',
       course_code: initialData?.course_code ?? '',
+      category_id: initialData?.category_id ?? null,
       description: initialData?.description ?? '',
       modality: initialData?.modality ?? 'online',
       modules:
@@ -133,26 +146,47 @@ export function CourseForm({ mode = 'create', initialData, onSubmit, isPending }
                 )}
               />
 
+              {isEdit && initialData?.course_code && (
+                <div className="flex items-center justify-between rounded-lg border border-border bg-muted/40 px-3.5 py-2.5">
+                  <span className="text-xs font-medium text-muted-foreground">Código asignado</span>
+                  <span className="rounded-md bg-secondary px-2.5 py-0.5 font-mono text-xs font-semibold text-primary">
+                    {initialData.course_code}
+                  </span>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Controller
-                  name="course_code"
+                  name="category_id"
                   control={control}
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel
-                        htmlFor={field.name}
-                        className="text-xs sm:text-sm"
-                        required={isRequired(courseSchema, field.name)}
-                      >
-                        Código del Curso
+                      <FieldLabel htmlFor={field.name} className="text-xs sm:text-sm">
+                        Categoría
                       </FieldLabel>
-                      <Input
-                        {...field}
-                        id={field.name}
-                        className="font-mono text-sm uppercase"
-                        aria-invalid={fieldState.invalid}
-                        placeholder="CUR-001"
-                      />
+                      <Select
+                        name={field.name}
+                        value={field.value ?? 'none'}
+                        onValueChange={(val) => field.onChange(val === 'none' ? null : val)}
+                      >
+                        <SelectTrigger
+                          id={field.name}
+                          className="text-sm"
+                          aria-invalid={fieldState.invalid}
+                        >
+                          <SelectValue placeholder="Selecciona una categoría" />
+                        </SelectTrigger>
+                        <SelectContent position="popper">
+                          <SelectItem value="none" className="text-sm text-muted-foreground">
+                            Sin categoría
+                          </SelectItem>
+                          {categories.map((cat) => (
+                            <SelectItem key={cat.id} value={cat.id} className="text-sm">
+                              {cat.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                       {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                     </Field>
                   )}

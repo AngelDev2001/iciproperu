@@ -25,6 +25,7 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import {
   IconBook2,
+  IconCategory,
   IconChevronLeft,
   IconChevronRight,
   IconChevronsLeft,
@@ -522,6 +523,13 @@ export function CoursesCatalog({ initialData }: CoursesCatalogProps) {
               <span>Cards</span>
             </Button>
           </div>
+
+          <Button asChild variant="outline" size="sm" className="h-9 gap-1.5">
+            <Link href="/courses/categories">
+              <IconCategory className="size-4" stroke={1.8} />
+              <span>Categorías</span>
+            </Link>
+          </Button>
 
           <PermissionGate module="courses" action="create">
             <Button asChild size="sm" className="h-9 gap-1.5 px-3.5 text-xs sm:text-sm">

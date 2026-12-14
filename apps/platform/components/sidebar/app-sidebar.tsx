@@ -7,6 +7,7 @@ import {
   IconBell,
   IconBook,
   IconBriefcase,
+  IconCategory,
   IconClipboardCheck,
   IconFileCertificate,
   IconLayoutDashboard,
@@ -32,8 +33,8 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import {
-  hasUserPermission,
   type CurrentUser,
+  hasUserPermission,
   type ModuleActionMap,
   type ModuleKey,
 } from '@/lib/permissions';
@@ -112,6 +113,12 @@ const navMain: ProtectedNavItem[] = [
         title: 'Lista',
         url: '/courses',
         icon: IconList,
+        permission: { module: 'courses', action: 'view' },
+      },
+      {
+        title: 'Categorías',
+        url: '/courses/categories',
+        icon: IconCategory,
         permission: { module: 'courses', action: 'view' },
       },
     ],
