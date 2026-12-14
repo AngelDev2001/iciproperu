@@ -82,7 +82,7 @@ export function CourseCard({
   const [imgError, setImgError] = React.useState(false);
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: sortableId ?? course.id ?? course.course_code,
+    id: sortableId ?? course.id ?? course.course_code ?? course.title,
     disabled: !sortableId,
   });
 

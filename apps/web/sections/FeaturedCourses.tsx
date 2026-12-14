@@ -15,6 +15,11 @@ interface ApiCourse {
   course_code: string;
   image_url: string | null;
   modality: 'online' | 'in_person' | 'hybrid';
+  category?: {
+    id: string;
+    name: string;
+    slug: string;
+  } | null;
   modules?: { title: string; order?: number }[];
 }
 
