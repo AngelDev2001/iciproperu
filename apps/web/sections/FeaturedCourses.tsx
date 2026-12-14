@@ -3,10 +3,9 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { IconArrowRight, IconBook2, IconCertificate, IconStarFilled } from '@tabler/icons-react';
-import { Button } from '@/components/ui/button';
+import { IconArrowRight } from '@tabler/icons-react';
 import { ContentWidth } from '@/components/ContentWidth';
-import { CourseCover } from '@/components/CourseCover';
+import { CourseCard, type CourseCardData } from '@/components/CourseCard';
 
 interface ApiCourse {
   id: string;
@@ -23,17 +22,6 @@ interface ApiCourse {
   modules?: { title: string; order?: number }[];
 }
 
-export interface CourseItem {
-  id: string;
-  title: string;
-  description: string;
-  category: string;
-  duration: string;
-  rating: string;
-  href: string;
-  imageUrl: string | null;
-}
-
 const PLATFORM_URL = (
   process.env.NEXT_PUBLIC_PLATFORM_URL || 'https://platform.iciproperu.com'
 ).replace(/\/$/, '');
@@ -44,7 +32,7 @@ const MODALITY_LABELS: Record<ApiCourse['modality'], string> = {
   hybrid: 'Modalidad Híbrida',
 };
 
-function mapApiCourseToItem(course: ApiCourse): CourseItem {
+function mapApiCourseToItem(course: ApiCourse): CourseCardData {
   const modulesCount = Array.isArray(course.modules) ? course.modules.length : 0;
   const slug = (course.course_code || course.id).toLowerCase();
 
@@ -63,7 +51,7 @@ function mapApiCourseToItem(course: ApiCourse): CourseItem {
 }
 
 export function FeaturedCourses() {
-  const [courses, setCourses] = useState<CourseItem[]>([]);
+  const [courses, setCourses] = useState<CourseCardData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -146,81 +134,16 @@ export function FeaturedCourses() {
                 </div>
               ))
             : courses.map((course, index) => (
-                <motion.article
+                <motion.div
                   key={course.id}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.45, delay: index * 0.08 }}
-                  className="group flex flex-col rounded-2xl bg-card p-4 shadow-[0_18px_40px_-15px_rgba(3,16,10,0.45)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_24px_48px_-14px_rgba(3,16,10,0.6)]"
+                  className="flex"
                 >
-                  {/* Portada del curso */}
-                  <Link href={course.href} className="block overflow-hidden rounded-xl">
-                    <CourseCover
-                      imageUrl={course.imageUrl}
-                      title={course.title}
-                      compact
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      className="rounded-xl"
-                      imageClassName="transition-transform duration-500 group-hover:scale-105"
-                    />
-                  </Link>
-
-                  {/* Contenido */}
-                  <div className="flex flex-1 flex-col pt-4 px-1">
-                    <div>
-                      <span className="inline-block rounded-full bg-secondary px-3 py-1 text-xs font-medium text-primary">
-                        {course.category}
-                      </span>
-                    </div>
-
-                    <h3 className="mt-3 text-base sm:text-[17px] font-bold leading-snug text-foreground transition-colors group-hover:text-primary line-clamp-2">
-                      <Link href={course.href}>{course.title}</Link>
-                    </h3>
-
-                    <p className="mt-2 text-xs sm:text-[13px] leading-relaxed text-muted-foreground line-clamp-2">
-                      {course.description}
-                    </p>
-
-                    <div className="mt-4 flex items-center gap-4 text-xs text-muted-foreground">
-                      <span className="inline-flex items-center gap-1.5">
-                        <IconBook2 className="size-3.5 text-primary" stroke={1.75} />
-                        {course.duration}
-                      </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <IconCertificate className="size-3.5 text-primary" stroke={1.75} />
-                        Certificación QR
-                      </span>
-                    </div>
-
-                    <div className="mt-auto pt-5">
-                      <div className="flex items-center justify-between gap-2 border-t border-border/80 pt-4">
-                        <div
-                          className="flex items-center gap-1"
-                          aria-label={`Calificación ${course.rating} de 5 estrellas`}
-                        >
-                          <div className="flex items-center gap-0.5 text-amber-400">
-                            {Array.from({ length: 5 }).map((_, i) => (
-                              <IconStarFilled key={i} className="size-4" />
-                            ))}
-                          </div>
-                          <span className="ml-1 text-xs font-medium text-muted-foreground">
-                            ({course.rating})
-                          </span>
-                        </div>
-
-                        <Button
-                          asChild
-                          variant="outline"
-                          size="sm"
-                          className="rounded-full border-border px-4 text-xs font-medium text-foreground transition-all duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground"
-                        >
-                          <Link href={course.href}>Ver más detalles</Link>
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </motion.article>
+                  <CourseCard course={course} variant="featured" className="w-full" />
+                </motion.div>
               ))}
         </div>
 

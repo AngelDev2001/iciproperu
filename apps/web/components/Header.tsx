@@ -1,21 +1,18 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
   IconArrowRight,
   IconArrowUpRight,
-  IconBriefcase,
+  IconBook2,
   IconClock,
-  IconCpu,
-  IconDeviceLaptop,
   IconMail,
   IconMapPin,
   IconMenu2,
   IconPhone,
   IconSchool,
-  IconSparkles,
 } from '@tabler/icons-react';
 import {
   NavigationMenu,
@@ -31,40 +28,33 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { ContentWidth } from '@/components/ContentWidth';
 
-const featuredCourses = [
-  {
-    title: 'Estrategia de Negocios',
-    category: 'Programa',
-    duration: 'Certificación verificable',
-    modality: 'Modalidad virtual',
-    href: '/cursos/estrategia-de-negocios',
-    icon: IconBriefcase,
-  },
-  {
-    title: 'Liderazgo Tecnológico',
-    category: 'Programa',
-    duration: 'Certificación verificable',
-    modality: 'Modalidad virtual',
-    href: '/cursos/liderazgo-tecnologico',
-    icon: IconCpu,
-  },
-  {
-    title: 'Innovación Digital',
-    category: 'Programa',
-    duration: 'Certificación verificable',
-    modality: 'Modalidad virtual',
-    href: '/cursos/innovacion-digital',
-    icon: IconSparkles,
-  },
-  {
-    title: 'Ofimática y Herramientas Digitales',
-    category: 'Especialización',
-    duration: 'Certificación verificable',
-    modality: 'Práctico aplicado',
-    href: '/cursos/ofimatica-herramientas-digitales',
-    icon: IconDeviceLaptop,
-  },
-];
+interface ApiCourse {
+  id: string;
+  title: string;
+  course_code: string;
+  modality: 'online' | 'in_person' | 'hybrid';
+  category?: {
+    name: string;
+  } | null;
+}
+
+interface NavCourseItem {
+  id: string;
+  title: string;
+  category: string;
+  modality: string;
+  href: string;
+}
+
+const PLATFORM_URL = (
+  process.env.NEXT_PUBLIC_PLATFORM_URL || 'https://platform.iciproperu.com'
+).replace(/\/$/, '');
+
+const MODALITY_LABELS: Record<ApiCourse['modality'], string> = {
+  online: 'Modalidad virtual',
+  in_person: 'Modalidad presencial',
+  hybrid: 'Modalidad híbrida',
+};
 
 const navLinks = [
   { title: 'Inicio', href: '/' },
@@ -74,6 +64,38 @@ const navLinks = [
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [courses, setCourses] = useState<NavCourseItem[]>([]);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadNavCourses() {
+      try {
+        const res = await fetch(`${PLATFORM_URL}/api/public/courses`, {
+          cache: 'no-store',
+        });
+        const json = await res.json();
+
+        if (isMounted && res.ok && json.success && Array.isArray(json.data)) {
+          const items: NavCourseItem[] = json.data.slice(0, 4).map((course: ApiCourse) => ({
+            id: course.id,
+            title: course.title,
+            category: course.category?.name || course.course_code || 'Programa',
+            modality: MODALITY_LABELS[course.modality] || 'Modalidad virtual',
+            href: `/cursos/${(course.course_code || course.id).toLowerCase()}`,
+          }));
+          setCourses(items);
+        }
+      } catch (error) {
+        console.error('Error al cargar cursos en el menú:', error);
+      }
+    }
+
+    loadNavCourses();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/85">
@@ -137,7 +159,7 @@ export function Header() {
             </div>
           </Link>
 
-          {/* Navegación Desktop (lg+ para evitar compresión en tablets) */}
+          {/* Navegación Desktop */}
           <NavigationMenu className="hidden lg:flex">
             <NavigationMenuList className="gap-1">
               <NavigationMenuItem>
@@ -161,7 +183,7 @@ export function Header() {
                 </NavigationMenuTrigger>
                 <NavigationMenuContent>
                   <div className="grid w-[720px] xl:w-[780px] grid-cols-12 overflow-hidden">
-                    {/* Columna Izquierda: Contexto Institucional */}
+                    {/* Columna Izquierda */}
                     <div className="col-span-4 flex flex-col justify-between border-r border-border bg-muted/50 p-5 text-left">
                       <div className="space-y-2">
                         <span className="text-[11px] font-semibold uppercase text-primary">
@@ -190,30 +212,29 @@ export function Header() {
                       </div>
                     </div>
 
-                    {/* Columna Derecha: Lista de cursos con íconos */}
+                    {/* Columna Derecha: Cursos Reales */}
                     <div className="col-span-8 p-4 text-left">
                       <div className="mb-2 px-3">
                         <span className="text-[11px] font-semibold uppercase text-muted-foreground">
-                          Programas Destacados
+                          Programas Recientes
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-1.5">
-                        {featuredCourses.map((course) => {
-                          const Icon = course.icon;
-                          return (
-                            <NavigationMenuLink key={course.title} asChild>
+                      {courses.length > 0 ? (
+                        <div className="grid grid-cols-2 gap-1.5">
+                          {courses.map((course) => (
+                            <NavigationMenuLink key={course.id} asChild>
                               <Link
                                 href={course.href}
                                 className="group flex flex-row items-start gap-3 rounded-lg p-3 text-left transition-colors hover:bg-muted/80"
                               >
                                 <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                                  <Icon className="size-4.5" stroke={1.75} />
+                                  <IconBook2 className="size-4.5" stroke={1.75} />
                                 </div>
 
                                 <div className="min-w-0 flex-1">
                                   <div className="flex items-center justify-between gap-1">
-                                    <span className="text-[11px] font-semibold uppercase text-primary">
+                                    <span className="truncate text-[11px] font-semibold uppercase text-primary">
                                       {course.category}
                                     </span>
                                     <IconArrowUpRight
@@ -222,19 +243,25 @@ export function Header() {
                                     />
                                   </div>
 
-                                  <p className="mt-0.5 text-[13px] font-semibold leading-snug text-foreground group-hover:text-primary transition-colors">
+                                  <p className="mt-0.5 text-[13px] font-semibold leading-snug text-foreground group-hover:text-primary transition-colors line-clamp-2">
                                     {course.title}
                                   </p>
 
                                   <p className="mt-1.5 text-[11px] text-muted-foreground">
-                                    {course.duration} · {course.modality}
+                                    Certificación QR · {course.modality}
                                   </p>
                                 </div>
                               </Link>
                             </NavigationMenuLink>
-                          );
-                        })}
-                      </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-2 gap-2 p-2">
+                          {Array.from({ length: 4 }).map((_, i) => (
+                            <div key={i} className="h-20 animate-pulse rounded-lg bg-muted/70" />
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </NavigationMenuContent>
@@ -267,7 +294,6 @@ export function Header() {
               <Link href="/contacto">Contáctanos</Link>
             </Button>
 
-            {/* Drawer Móvil y Tablet (< lg) */}
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <SheetTrigger asChild>
                 <Button
@@ -314,7 +340,7 @@ export function Header() {
                     ))}
                   </nav>
 
-                  {/* Lista rápida de cursos en móvil/tablet */}
+                  {/* Lista rápida de cursos reales en móvil/tablet */}
                   <div className="mt-4 border-t border-border pt-4">
                     <div className="mb-2 flex items-center justify-between px-3">
                       <span className="text-[11px] font-semibold uppercase text-muted-foreground">
@@ -330,26 +356,22 @@ export function Header() {
                     </div>
 
                     <div className="flex flex-col gap-1">
-                      {featuredCourses.map((course) => {
-                        const Icon = course.icon;
-                        return (
-                          <Link
-                            key={course.title}
-                            href={course.href}
-                            onClick={() => setMobileMenuOpen(false)}
-                            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
-                          >
-                            <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-secondary text-primary">
-                              <Icon className="size-4" stroke={1.75} />
-                            </div>
-                            <span className="leading-snug">{course.title}</span>
-                          </Link>
-                        );
-                      })}
+                      {courses.map((course) => (
+                        <Link
+                          key={course.id}
+                          href={course.href}
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                        >
+                          <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-secondary text-primary">
+                            <IconBook2 className="size-4" stroke={1.75} />
+                          </div>
+                          <span className="leading-snug line-clamp-2">{course.title}</span>
+                        </Link>
+                      ))}
                     </div>
                   </div>
 
-                  {/* Información de contacto institucional en móvil */}
                   <div className="mt-4 space-y-2 border-t border-border pt-4 px-3 text-xs text-muted-foreground">
                     <div className="flex items-start gap-2">
                       <IconMapPin className="size-3.5 shrink-0 text-primary mt-0.5" stroke={1.75} />
@@ -369,7 +391,6 @@ export function Header() {
                   </div>
                 </div>
 
-                {/* Botones inferiores con margen correcto */}
                 <div className="border-t border-border bg-muted/30 p-5 flex flex-col gap-2.5">
                   <Button asChild variant="outline" className="w-full rounded-full gap-2">
                     <a
