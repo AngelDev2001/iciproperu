@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   IconAdjustmentsHorizontal,
+  IconCheck,
   IconRotateClockwise,
   IconSearch,
   IconX,
@@ -69,6 +70,7 @@ function mapCourseToCard(course: ApiCourse): CourseCardData {
       course.description?.trim() ||
       'Programa especializado con enfoque práctico y certificación institucional verificable.',
     category: course.category?.name || MODALITY_LABELS[course.modality],
+    modality: MODALITY_SHORT[course.modality] || 'Virtual',
     duration: modulesCount > 0 ? `${modulesCount} módulos` : 'Acceso inmediato',
     rating: '5.0',
     href: `/cursos/${slug}`,
@@ -216,42 +218,58 @@ export function CoursesCatalog() {
             } lg:block lg:col-span-3 lg:sticky lg:top-36`}
           >
             <div className="rounded-2xl border border-border/90 bg-card shadow-[0_10px_28px_-14px_rgba(6,28,19,0.06)]">
-              {/* Cabecera del panel */}
-              <div className="flex items-center justify-between border-b border-border/80 px-5 py-3.5">
-                <span className="text-xs font-semibold uppercase tracking-wider text-foreground">
-                  Filtrar por
-                </span>
+              {/* Cabecera */}
+              <div className="flex items-center justify-between border-b border-border/80 px-5 py-4">
+                <h2 className="text-sm font-bold text-foreground">Filtros</h2>
 
                 {hasActiveFilters && (
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline cursor-pointer"
                   >
                     <IconRotateClockwise className="size-3.5" stroke={1.8} />
-                    <span>Limpiar</span>
+                    <span>Limpiar todo</span>
                   </button>
                 )}
               </div>
 
               {/* Áreas Académicas */}
               <div className="p-4">
-                <h3 className="mb-2.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Áreas Académicas
+                <h3 className="mb-2.5 px-2.5 text-xs font-semibold text-muted-foreground">
+                  Áreas académicas
                 </h3>
 
-                <nav aria-label="Áreas académicas" className="space-y-0.5">
+                <div className="space-y-1">
                   <button
                     type="button"
                     onClick={() => handleAreaChange('all')}
-                    className={`flex w-full items-center justify-between border-l-2 py-2 pl-3 pr-2 text-left text-xs transition-colors cursor-pointer ${
+                    className={`group flex w-full items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs transition-colors cursor-pointer ${
                       selectedArea === 'all'
-                        ? 'border-primary bg-primary/6 font-semibold text-primary'
-                        : 'border-transparent text-foreground/80 hover:border-border hover:bg-muted/50 hover:text-foreground'
+                        ? 'bg-secondary font-semibold text-primary'
+                        : 'text-foreground/85 hover:bg-muted/60 hover:text-foreground'
                     }`}
                   >
-                    <span>Todas las áreas</span>
-                    <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                    <span className="flex items-center gap-2.5">
+                      <span
+                        className={`flex size-4 shrink-0 items-center justify-center rounded-md border transition-colors ${
+                          selectedArea === 'all'
+                            ? 'border-primary bg-primary text-primary-foreground'
+                            : 'border-input bg-background group-hover:border-primary/50'
+                        }`}
+                      >
+                        {selectedArea === 'all' && <IconCheck className="size-3" stroke={2.5} />}
+                      </span>
+                      <span>Todas las áreas</span>
+                    </span>
+
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[11px] tabular-nums ${
+                        selectedArea === 'all'
+                          ? 'bg-primary/12 text-primary font-semibold'
+                          : 'bg-muted text-muted-foreground'
+                      }`}
+                    >
                       {courses.length}
                     </span>
                   </button>
@@ -263,25 +281,43 @@ export function CoursesCatalog() {
                         key={cat.id}
                         type="button"
                         onClick={() => handleAreaChange(cat.slug)}
-                        className={`flex w-full items-start justify-between gap-2.5 border-l-2 py-2 pl-3 pr-2 text-left text-xs transition-colors cursor-pointer ${
+                        className={`group flex w-full items-start justify-between gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs transition-colors cursor-pointer ${
                           isSelected
-                            ? 'border-primary bg-primary/6 font-semibold text-primary'
-                            : 'border-transparent text-foreground/80 hover:border-border hover:bg-muted/50 hover:text-foreground'
+                            ? 'bg-secondary font-semibold text-primary'
+                            : 'text-foreground/85 hover:bg-muted/60 hover:text-foreground'
                         }`}
                       >
-                        <span className="leading-snug">{cat.name}</span>
-                        <span className="mt-0.5 shrink-0 font-mono text-[11px] text-muted-foreground tabular-nums">
+                        <span className="flex items-start gap-2.5">
+                          <span
+                            className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-md border transition-colors ${
+                              isSelected
+                                ? 'border-primary bg-primary text-primary-foreground'
+                                : 'border-input bg-background group-hover:border-primary/50'
+                            }`}
+                          >
+                            {isSelected && <IconCheck className="size-3" stroke={2.5} />}
+                          </span>
+                          <span className="leading-snug">{cat.name}</span>
+                        </span>
+
+                        <span
+                          className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] tabular-nums ${
+                            isSelected
+                              ? 'bg-primary/12 text-primary font-semibold'
+                              : 'bg-muted text-muted-foreground'
+                          }`}
+                        >
                           {cat.coursesCount}
                         </span>
                       </button>
                     );
                   })}
-                </nav>
+                </div>
               </div>
 
               {/* Modalidad */}
               <div className="border-t border-border/80 p-4">
-                <h3 className="mb-2.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <h3 className="mb-2.5 px-2.5 text-xs font-semibold text-muted-foreground">
                   Modalidad
                 </h3>
 
@@ -295,15 +331,17 @@ export function CoursesCatalog() {
                         role="radio"
                         aria-checked={isSelected}
                         onClick={() => setSelectedModality(opt.value)}
-                        className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs transition-colors cursor-pointer ${
+                        className={`group flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs transition-colors cursor-pointer ${
                           isSelected
-                            ? 'bg-muted/80 font-semibold text-foreground'
-                            : 'text-foreground/80 hover:bg-muted/40 hover:text-foreground'
+                            ? 'bg-secondary font-semibold text-primary'
+                            : 'text-foreground/85 hover:bg-muted/60 hover:text-foreground'
                         }`}
                       >
                         <span
                           className={`flex size-4 shrink-0 items-center justify-center rounded-full border transition-colors ${
-                            isSelected ? 'border-primary' : 'border-muted-foreground/40'
+                            isSelected
+                              ? 'border-primary bg-background'
+                              : 'border-input bg-background group-hover:border-primary/50'
                           }`}
                         >
                           {isSelected && <span className="size-2 rounded-full bg-primary" />}
@@ -330,7 +368,7 @@ export function CoursesCatalog() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Buscar por nombre del programa, código (ej. CUR-001) o especialidad..."
+                  placeholder="Buscar por nombre del programa, código o especialidad..."
                   className="h-11 w-full rounded-xl border border-border bg-card pl-10 pr-9 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none"
                 />
                 {searchQuery && (
@@ -357,9 +395,9 @@ export function CoursesCatalog() {
             {hasActiveFilters && (
               <div className="flex flex-wrap items-center gap-2">
                 {activeCategoryObj && (
-                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted/60 px-2.5 py-1 text-xs font-medium text-foreground">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-foreground">
                     <span className="text-muted-foreground">Área:</span>
-                    <span className="max-w-[220px] truncate">{activeCategoryObj.name}</span>
+                    <span className="max-w-[240px] truncate">{activeCategoryObj.name}</span>
                     <button
                       type="button"
                       onClick={() => handleAreaChange('all')}
@@ -372,7 +410,7 @@ export function CoursesCatalog() {
                 )}
 
                 {selectedModality !== 'all' && (
-                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted/60 px-2.5 py-1 text-xs font-medium text-foreground">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-foreground">
                     <span className="text-muted-foreground">Modalidad:</span>
                     <span>{MODALITY_SHORT[selectedModality]}</span>
                     <button
@@ -388,7 +426,7 @@ export function CoursesCatalog() {
               </div>
             )}
 
-            {/* Grilla con tu CourseCard original */}
+            {/* Grilla con CourseCard */}
             {isLoading ? (
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
                 {Array.from({ length: 6 }).map((_, idx) => (

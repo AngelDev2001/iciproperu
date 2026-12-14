@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { IconBook2, IconCertificate, IconStarFilled } from '@tabler/icons-react';
+import { IconBook2, IconCertificate, IconDeviceLaptop, IconStarFilled } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { CourseCover } from '@/components/CourseCover';
 import { cn } from '@/lib/utils';
@@ -12,6 +12,7 @@ export interface CourseCardData {
   title: string;
   description: string;
   category: string;
+  modality?: string;
   duration: string;
   rating?: string;
   href: string;
@@ -71,7 +72,13 @@ export function CourseCard({
           {course.description}
         </p>
 
-        <div className="mt-4 flex items-center gap-4 text-xs text-muted-foreground">
+        <div className="mt-4 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-xs text-muted-foreground">
+          {course.modality && (
+            <span className="inline-flex items-center gap-1.5">
+              <IconDeviceLaptop className="size-3.5 text-primary" stroke={1.75} />
+              {course.modality}
+            </span>
+          )}
           <span className="inline-flex items-center gap-1.5">
             <IconBook2 className="size-3.5 text-primary" stroke={1.75} />
             {course.duration}

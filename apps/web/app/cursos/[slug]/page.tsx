@@ -8,6 +8,7 @@ import {
   IconArrowUpRight,
   IconBook2,
   IconBrandWhatsapp,
+  IconCategory,
   IconCertificate,
   IconCheck,
   IconDeviceLaptop,
@@ -38,6 +39,11 @@ interface ApiCourse {
   course_code: string;
   image_url: string | null;
   modality: 'online' | 'in_person' | 'hybrid';
+  category?: {
+    id: string;
+    name: string;
+    slug: string;
+  } | null;
   modules?: ApiCourseModule[];
 }
 
@@ -293,6 +299,24 @@ export default function CourseDetailsPage() {
                         label="Código"
                         value={course.course_code}
                       />
+                    )}
+                    {course.category?.name && (
+                      <div className="flex items-start justify-between gap-3">
+                        <dt className="flex shrink-0 items-center gap-2 text-muted-foreground">
+                          <span className="text-primary">
+                            <IconCategory className="size-4" stroke={1.8} />
+                          </span>
+                          <span>Área</span>
+                        </dt>
+                        <dd className="text-right">
+                          <Link
+                            href={`/cursos?area=${encodeURIComponent(course.category.slug)}`}
+                            className="font-semibold text-foreground hover:text-primary transition-colors line-clamp-2"
+                          >
+                            {course.category.name}
+                          </Link>
+                        </dd>
+                      </div>
                     )}
                     <InfoRow
                       icon={<IconDeviceLaptop className="size-4" stroke={1.8} />}
